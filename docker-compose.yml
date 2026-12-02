@@ -1,0 +1,51 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hyperclip-api
+    restart: unless-stopped
+    ports:
+      - "8484:8484"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - PYTHONUNBUFFERED=1
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,video,utility
+    volumes:
+      - ./input:/app/input
+      - ./output:/app/output
+      - hyperclip-models:/root/.cache
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    depends_on:
+      - redis
+    networks:
+      - hyperclip-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: hyperclip-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - hyperclip-redis-data:/data
+    networks:
+      - hyperclip-net
+
+volumes:
+  hyperclip-models:
+    name: hyperclip-models-cache
+  hyperclip-redis-data:
+    name: hyperclip-redis-data
+
+networks:
+  hyperclip-net:
+    name: hyperclip-network
+    driver: bridge

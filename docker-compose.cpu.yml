@@ -1,0 +1,42 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hyperclip-api-cpu
+    restart: unless-stopped
+    ports:
+      - "8484:8484"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./input:/app/input
+      - ./output:/app/output
+      - hyperclip-models:/root/.cache
+    depends_on:
+      - redis
+    networks:
+      - hyperclip-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: hyperclip-redis-cpu
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - hyperclip-redis-data:/data
+    networks:
+      - hyperclip-net
+
+volumes:
+  hyperclip-models:
+    name: hyperclip-models-cache-cpu
+  hyperclip-redis-data:
+    name: hyperclip-redis-data-cpu
+
+networks:
+  hyperclip-net:
+    name: hyperclip-network-cpu
+    driver: bridge

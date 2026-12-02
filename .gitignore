@@ -25,6 +25,7 @@ __pycache__/
 # Generated Video & Audio Outputs (Never commit large media files)
 output/
 downloads/
+scratch/
 temp/
 *.mp4
 *.mkv
@@ -33,7 +34,10 @@ temp/
 *.mov
 *.wav
 *.m4a
+*.mp3
 *.ass
+*.part
+*.ytdl
 
 # Binaries (FFmpeg binaries exceed GitHub's 100MB file limit)
 bin/*.exe

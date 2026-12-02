@@ -55,12 +55,13 @@ def clip_video(source: str, layout: str = "auto", max_clips: int = 3):
     # 3. Universal AI Brain Analysis
     logger.info(f"🧠 Step 3/4: Analyzing virality with AI Brain (Model: {config.llm_model})...")
     brain = UniversalBrain(
+        provider=config.llm_provider,
         base_url=config.llm_base_url,
         api_key=config.llm_api_key,
         model=config.llm_model
     )
     
-    picks = brain.analyze_transcript(transcript_data["segments"])
+    picks = brain.analyze_transcript(transcript_data["segments"], words=transcript_data.get("words"))
     picks = picks[:max_clips]
     
     picks_file = job_output_dir / "picks.json"
@@ -82,9 +83,22 @@ def clip_video(source: str, layout: str = "auto", max_clips: int = 3):
         
         logger.info(f"Rendering Clip #{idx}: [{start:.1f}s - {end:.1f}s] ({duration:.1f}s) | Virality: {pick.get('virality_score')}/100 | Layout: {chosen_layout}")
         
-        # Generate ASS subtitles for this clip
+        # Generate ASS kinetic subtitles and opening hook title for this clip
         ass_path = job_output_dir / f"clip_{idx}_subs.ass"
-        sub_gen.generate_ass(transcript_data["words"], start, end, ass_path)
+        hook_variants = pick.get("hook_variants", {})
+        hook_title = ""
+        if isinstance(hook_variants, dict):
+            hook_title = hook_variants.get("shock_fact") or hook_variants.get("number_promise") or hook_variants.get("curiosity_gap") or ""
+        if not hook_title:
+            hook_title = pick.get("title", "")
+
+        sub_gen.generate_ass(
+            words=transcript_data.get("words", []),
+            clip_start=start,
+            clip_end=end,
+            output_ass_path=ass_path,
+            hook_title=hook_title
+        )
         
         # Render final vertical MP4
         clip_mp4_path = job_output_dir / f"clip_{idx}_vertical.mp4"

@@ -1,1064 +1,3286 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>HyperClip — Autonomous 9:16 Video Studio</title>
-  <meta name="description" content="Turn long-form videos and live streams into viral, ready-to-post 9:16 Shorts with animated subtitles, smart framing, and data-ranked hooks.">
+  <title>HyperClip Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
   <style>
     :root {
-      /* Approved Swiss Architectural Palette with High-Contrast Human Typography */
-      --paper: #f4f1ea;
-      --paper-2: #eae5d8;
-      --paper-card: #ffffff;
-      --ink: #000000;
-      --ink-body: #18181b;
-      --ink-secondary: #3f3f46;
-      --ink-muted: #52525b;
+      /* Claude / ChatGPT 1:1 Design Tokens */
+      --bg: #ffffff;
+      --bg-sidebar: #f9f9fb;
+      --fg: #131316;
+      --fg-muted: #6b6b76;
+      --fg-subtle: #9898a4;
+      --line: #e6e6eb;
+      --line-subtle: #f0f0f4;
+
+      --card-bg: #ffffff;
+      --card-hover: #f3f3f6;
+      --input-bg: #ffffff;
+      --pill-bg: #f2f2f5;
+      --pill-hover: #e8e8ed;
+
       --brand: #2f19eb;
+      --brand-hover: #220fc4;
+      --brand-light: rgba(47, 25, 235, 0.08);
       --hot: #f94e1e;
-      --line: rgba(24, 24, 27, 0.14);
+      --success: #10b981;
+
       --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-display: "Plus Jakarta Sans", "Bricolage Grotesque", -apple-system, sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-      --gutter: clamp(14px, 4vw, 52px);
-      --ease: cubic-bezier(0.7, 0, 0.2, 1);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     [data-theme="dark"] {
-      --paper: #0c0c0e;
-      --paper-2: #141418;
-      --paper-card: #1c1c22;
-      --ink: #ffffff;
-      --ink-body: #f4f4f5;
-      --ink-secondary: #d4d4d8;
-      --ink-muted: #a1a1aa;
+      --bg: #141416;
+      --bg-sidebar: #0f0f11;
+      --fg: #f5f5f7;
+      --fg-muted: #a1a1aa;
+      --fg-subtle: #71717a;
+      --line: #242428;
+      --line-subtle: #1c1c20;
+
+      --card-bg: #1a1a1e;
+      --card-hover: #232328;
+      --input-bg: #1a1a1e;
+      --pill-bg: #232328;
+      --pill-hover: #2d2d34;
+
       --brand: #4f35ff;
+      --brand-hover: #654eff;
+      --brand-light: rgba(79, 53, 255, 0.15);
       --hot: #ff683d;
-      --line: rgba(250, 250, 250, 0.14);
+      --success: #10b981;
     }
 
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      -webkit-text-size-adjust: 100%;
-    }
-
-    body {
       margin: 0;
-      background-color: var(--paper);
-      color: var(--ink-body);
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--fg);
       font-family: var(--font-sans);
       font-size: 16px;
-      line-height: 1.65;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      text-rendering: optimizeLegibility;
-      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    a { color: inherit; text-decoration: none; }
-    
-    .wrap {
-      width: min(1160px, 100% - var(--gutter) * 2);
-      margin-inline: auto;
-      max-width: 100%;
+    a {
+      color: inherit;
+      text-decoration: none;
     }
 
-    .mono { font-family: var(--font-mono); }
-    .display { font-family: var(--font-display); letter-spacing: -0.025em; }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
 
-    /* Pixel-Perfect Floating Header */
-    .header-bar {
-      position: sticky;
-      top: 12px;
-      z-index: 100;
+    /* App Shell */
+    .app-layout {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px clamp(12px, 3vw, 22px);
-      border: 1px solid var(--line);
-      border-radius: 99px;
-      background: rgba(244, 241, 234, 0.94);
-      backdrop-filter: blur(16px) saturate(1.6);
-      box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.14);
-      transition: background-color 0.25s, border-color 0.25s;
-      max-width: 100%;
-    }
-
-    [data-theme="dark"] .header-bar {
-      background: rgba(20, 20, 24, 0.94);
-      box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.65);
-    }
-
-    .bar-logo {
-      font-weight: 800;
-      font-size: clamp(17px, 4vw, 20px);
-      letter-spacing: -0.035em;
-      display: flex;
-      align-items: baseline;
-      gap: 3px;
-      color: var(--ink);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .bar-nav {
-      display: flex;
-      gap: clamp(14px, 2vw, 26px);
-      font-size: 14.5px;
-      font-weight: 600;
-    }
-
-    .bar-nav a {
-      color: var(--ink-secondary);
-      transition: color 0.2s;
-      padding: 4px 0;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
       position: relative;
     }
 
-    .bar-nav a:hover { color: var(--brand); }
-    .bar-nav a::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 0;
-      height: 2px;
-      background: var(--brand);
-      transition: width 0.2s var(--ease);
+    /* ================= SIDEBAR (CLAUDE / CHATGPT 1:1) ================= */
+    .sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 14px;
+      user-select: none;
+      transition: transform 0.25s var(--ease), width 0.25s var(--ease), margin-left 0.25s var(--ease);
+      z-index: 20;
+      height: 100%;
     }
-    .bar-nav a:hover::after { width: 100%; }
 
-    .bar-cta {
+    .sidebar.collapsed {
+      margin-left: -280px;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 14px;
+    }
+
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: -0.03em;
+      color: var(--fg);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--brand);
+    }
+
+    .btn-icon {
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
+      border-radius: 11px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 9px clamp(14px, 2.5vw, 20px);
-      border-radius: 99px;
-      background: var(--brand);
-      color: #ffffff;
-      font-size: 13.5px;
-      font-weight: 700;
-      transition: filter 0.2s, transform 0.15s;
-      box-shadow: 0 2px 8px -2px rgba(47, 25, 235, 0.4);
+      color: var(--fg);
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      cursor: pointer;
+      transition: all 0.15s var(--ease);
+      position: relative;
     }
 
-    .bar-cta:hover { filter: brightness(1.15); transform: translateY(-1px); }
-    .bar-cta:active { transform: translateY(0); }
+    .btn-icon:hover {
+      background: var(--card-hover);
+      color: var(--brand);
+      border-color: var(--fg-subtle);
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
 
-    /* Mobile Drawer */
-    #mobileDrawer {
-      position: fixed;
-      inset: 0;
-      z-index: 1000;
-      background: rgba(10, 10, 12, 0.92);
-      backdrop-filter: blur(20px);
+    .btn-icon:active {
+      transform: translateY(0);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .btn-icon svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2.2px;
+      transition: transform 0.15s var(--ease);
+    }
+
+    .btn-icon:hover svg {
+      transform: scale(1.06);
+    }
+
+    /* + New Clip Button (Claude pill style) */
+    .btn-new-chat {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--fg);
+      transition: all 0.15s var(--ease);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+      margin-bottom: 18px;
+    }
+
+    .btn-new-chat:hover {
+      background: var(--card-hover);
+      border-color: var(--fg-muted);
+      transform: translateY(-1px);
+    }
+
+    .btn-new-chat-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .key-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--pill-bg);
+      color: var(--fg-muted);
+      border: 1px solid var(--line);
+    }
+
+    /* History Feed */
+    .history-feed {
+      flex: 1;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 20px;
-      padding: 24px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
+      gap: 4px;
+      margin-bottom: 12px;
     }
 
-    #mobileDrawer.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    #mobileDrawer a {
-      font-family: var(--font-display);
-      font-size: clamp(22px, 6vw, 30px);
+    .history-group-title {
+      font-size: 0.72rem;
       font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--fg-subtle);
+      padding: 8px 8px 4px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--fg);
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .history-item:hover {
+      background: var(--card-hover);
+    }
+
+    .history-item.active {
+      background: var(--brand-light);
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .history-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .history-del {
+      opacity: 0;
+      color: var(--fg-subtle);
+      padding: 2px 4px;
+      font-size: 0.85rem;
+      transition: opacity 0.15s;
+    }
+
+    .history-item:hover .history-del {
+      opacity: 1;
+    }
+
+    .history-del:hover {
+      color: var(--hot);
+    }
+
+    .history-empty-subtle {
+      padding: 16px 8px;
+      font-size: 0.86rem;
+      color: var(--fg-subtle);
+      line-height: 1.5;
+    }
+
+    /* Sidebar Footer (Profile / Settings) */
+    .sidebar-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .profile-pill:hover {
+      background: var(--card-hover);
+    }
+
+    .profile-pill-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .profile-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--brand);
       color: #ffffff;
-      transition: color 0.2s;
-      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    #mobileDrawer a:hover { color: var(--brand); }
+    .profile-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
 
-    /* Architectural Blueprint Framing */
-    .build-frame {
-      border: 1.5px solid var(--brand);
+    .profile-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .profile-status {
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .profile-status::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    /* ================= MAIN WORKSPACE ================= */
+    .chat-workspace {
+      flex: 1;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
       position: relative;
-      max-width: 100%;
+      background: var(--bg);
+      overflow: hidden;
     }
 
-    .build-name {
+    /* Top Bar (Clean, Model Dropdown, Zero Slop) */
+    .workspace-top {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      flex-shrink: 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line-subtle);
+      z-index: 10;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Model Dropdown Selector (ChatGPT / Claude 1:1) */
+    .model-selector-wrap {
+      position: relative;
+    }
+
+    .model-selector-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--fg);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .model-selector-btn:hover {
+      background: var(--card-hover);
+      border-color: var(--line);
+    }
+
+    .model-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--brand);
+    }
+
+    .chevron {
+      color: var(--fg-muted);
+      transition: transform 0.2s;
+    }
+
+    .model-selector-btn.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .model-dropdown-menu {
       position: absolute;
-      left: -1.5px;
-      bottom: calc(100% + 7px);
+      top: calc(100% + 6px);
+      left: 0;
+      width: 290px;
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.1);
+      padding: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 100;
+      animation: fadeIn 0.15s var(--ease);
+    }
+
+    .model-dropdown-menu.open {
+      display: flex;
+    }
+
+    .dropdown-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all 0.12s;
+    }
+
+    .dropdown-item:hover {
+      background: var(--card-hover);
+    }
+
+    .dropdown-item.active {
+      background: var(--brand-light);
+    }
+
+    .dropdown-item-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--fg);
+    }
+
+    .dropdown-item.active .dropdown-item-title {
+      color: var(--brand);
+    }
+
+    .dropdown-item-desc {
+      font-size: 0.78rem;
+      color: var(--fg-muted);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Chat Scroll Area */
+    .chat-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 40px 24px 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ================= INITIAL WELCOME CANVAS ================= */
+    .welcome-screen {
+      max-width: 820px;
+      width: 100%;
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 28px;
+      animation: fadeIn 0.3s var(--ease);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .welcome-title {
+      font-size: clamp(2.4rem, 4.4vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.15;
+      color: var(--fg);
+    }
+
+    .welcome-sub {
+      font-size: 1.1rem;
+      color: var(--fg-muted);
+      max-width: 620px;
+      line-height: 1.6;
+    }
+
+    /* ================= FLOATING PROMPT CARD (CHATGPT / CLAUDE 1:1) ================= */
+    .prompt-box-card {
+      width: 100%;
+      max-width: 820px;
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px 20px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.2s var(--ease);
+      position: relative;
+    }
+
+    .prompt-box-card:focus-within {
+      border-color: var(--brand);
+      box-shadow: 0 8px 32px rgba(47, 25, 235, 0.1);
+    }
+
+    /* Attached Media Badge (Claude / ChatGPT 1:1) */
+    .attachment-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      background: var(--pill-bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      width: fit-content;
+      max-width: 100%;
+      animation: fadeIn 0.2s var(--ease);
+    }
+
+    .attachment-file-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--brand-light);
+      color: var(--brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .attachment-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow: hidden;
+      min-width: 150px;
+    }
+
+    .attachment-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 280px;
+    }
+
+    .attachment-size {
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      color: var(--fg-muted);
+    }
+
+    .attachment-bar-wrap {
+      width: 100%;
+      height: 3px;
+      background: var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .attachment-bar-fill {
+      height: 100%;
+      background: var(--brand);
+      border-radius: 4px;
+      transition: width 0.15s ease;
+    }
+
+    .attachment-remove-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--card-hover);
+      color: var(--fg-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+
+    .attachment-remove-btn:hover {
+      background: var(--line);
+      color: var(--hot);
+    }
+
+    .prompt-input-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-attach {
+      width: 40px;
+      height: 40px;
+      color: var(--fg-muted);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+
+    .btn-attach:hover {
+      background: var(--pill-bg);
+      color: var(--brand);
+    }
+
+    .btn-attach svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2.2px;
+    }
+
+    .prompt-textarea {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 1.15rem;
+      color: var(--fg);
+      resize: none;
+      line-height: 1.5;
+      max-height: 160px;
+    }
+
+    .prompt-textarea::placeholder {
+      color: var(--fg-subtle);
+    }
+
+    .prompt-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--line-subtle);
+      padding-top: 12px;
+    }
+
+    .pills-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-select {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: clamp(10px, 2.5vw, 12px);
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--pill-bg);
+      border: 1px solid var(--line);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--fg);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill-select:hover {
+      background: var(--pill-hover);
+    }
+
+    .pill-select b {
       color: var(--brand);
       font-weight: 700;
-      max-width: calc(100% - 10px);
+    }
+
+    .btn-send {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--brand);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+
+    .btn-send:hover:not(:disabled) {
+      background: var(--brand-hover);
+      transform: scale(1.05);
+    }
+
+    .btn-send:disabled {
+      background: var(--pill-bg);
+      color: var(--fg-subtle);
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    /* Refined Architectural Suggestion Chips */
+    .suggestions-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      padding: 8px 14px;
+      border-radius: 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--fg-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: var(--fg-muted);
+      transition: stroke 0.15s;
+    }
+
+    .chip-btn:hover {
+      background: var(--card-hover);
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .chip-btn:hover svg {
+      stroke: var(--brand);
+    }
+
+    .chip-btn.active {
+      background: rgba(99, 102, 241, 0.12);
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .chip-btn.active svg {
+      stroke: var(--brand);
+    }
+
+    /* ================= ACTIVE CHAT THREAD VIEW ================= */
+    .chat-thread-container {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .chat-message {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+      animation: fadeIn 0.25s var(--ease);
+    }
+
+    .chat-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .user-avatar {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    .agent-avatar {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .agent-avatar svg {
+      width: 18px;
+      height: 18px;
+      fill: #ffffff;
+    }
+
+    .message-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    .user-bubble {
+      background: var(--pill-bg);
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 1rem;
+      color: var(--fg);
+      display: inline-flex;
+      flex-direction: column;
+      gap: 4px;
+      align-self: flex-start;
+      border: 1px solid var(--line);
+      word-break: break-all;
+    }
+
+    .user-video-tag {
+      font-weight: 700;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: var(--brand);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Pipeline Card */
+    .pipeline-card {
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .pipeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pipeline-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-task-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 6px;
+      background: var(--pill-bg);
+      color: var(--fg-muted);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-task-action:hover {
+      background: var(--card-hover);
+      color: var(--hot);
+      border-color: var(--hot);
+    }
+
+    .btn-task-action.btn-resume {
+      color: var(--brand);
+      border-color: var(--brand-light);
+    }
+
+    .btn-task-action.btn-resume:hover {
+      background: var(--brand-light);
+      color: var(--brand);
+      border-color: var(--brand);
+    }
+
+    .pipeline-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--fg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pipeline-spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--line);
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 5px;
+      background: var(--pill-bg);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--brand);
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+
+    .pipeline-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .pipeline-step {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--pill-bg);
+      font-size: 0.82rem;
+      color: var(--fg-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .pipeline-step.active {
+      background: var(--brand-light);
+      border-color: var(--brand);
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .pipeline-step.done {
+      background: var(--card-hover);
+      color: var(--fg);
+      border-color: var(--line);
+    }
+
+    .pipeline-step span:first-child {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+
+    .logs-toggle {
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      color: var(--fg-muted);
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .logs-toggle:hover {
+      color: var(--fg);
+    }
+
+    .logs-drawer {
+      background: #0d0d0f;
+      color: #9e9ea6;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      padding: 12px 14px;
+      border-radius: 8px;
+      max-height: 140px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      display: none;
+    }
+
+    .logs-drawer.open {
+      display: block;
+    }
+
+    /* Results Grid */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .clip-card {
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.2s var(--ease);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    }
+
+    .clip-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      border-color: var(--brand);
+    }
+
+    .clip-poster-wrap {
+      width: 100%;
+      aspect-ratio: 9/16;
+      position: relative;
+      background: #000;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .clip-poster-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .virality-score {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(4px);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--brand);
+      z-index: 2;
+    }
+
+    .virality-score.green {
+      border-color: var(--success);
+      color: #34d399;
+    }
+
+    .clip-overlay-quote {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 2;
+    }
+
+    .hook-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .build-corner {
-      width: 7px;
-      height: 7px;
-      background: var(--paper);
-      border: 1.5px solid var(--brand);
+    .clip-card-details {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clip-card-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .clip-card-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      color: var(--fg-muted);
+    }
+
+    .btn-download-clip {
+      width: 100%;
+      padding: 9px;
+      background: var(--pill-bg);
+      color: var(--fg);
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .btn-download-clip:hover {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    /* Fixed Bottom Input Bar (Active Thread View) */
+    .docked-input-wrapper {
       position: absolute;
-      z-index: 2;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 16px 24px 24px;
+      background: linear-gradient(180deg, transparent 0%, var(--bg) 40%);
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
     }
-    .corner-tl { top: -4px; left: -4px; }
-    .corner-tr { top: -4px; right: -4px; }
-    .corner-bl { bottom: -4px; left: -4px; }
-    .corner-br { bottom: -4px; right: -4px; }
 
-    .build-guide-red { border: 1.5px dashed var(--hot); }
+    .docked-input-wrapper>* {
+      pointer-events: auto;
+    }
 
-    .hero-word {
-      font-size: clamp(2rem, 9.2vw, 7.2rem);
-      font-weight: 800;
-      line-height: 0.92;
-      letter-spacing: -0.05em;
+    /* Modal Player */
+    .video-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 24px;
+    }
+
+    .video-modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-content-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      max-width: 1040px;
+      width: 95vw;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: relative;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-right: 40px;
+    }
+
+    .editor-layout-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .editor-layout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .editor-player-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .editor-controls-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .editor-card-section {
+      background: var(--pill-bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .editor-section-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--fg-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hook-input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--fg);
+      outline: none;
+      transition: border-color 0.15s var(--ease);
+    }
+
+    .hook-input:focus {
+      border-color: var(--brand);
+    }
+
+    .hook-variant-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .variant-chip {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      color: var(--fg-muted);
+      cursor: pointer;
+      transition: all 0.15s var(--ease);
+    }
+
+    .variant-chip:hover {
+      border-color: var(--brand);
       color: var(--brand);
-      margin: 8px 0 14px 0;
-      max-width: 100%;
-      word-break: break-word;
+      background: var(--brand-light);
     }
 
-    .video-viewport {
+    /* Waveform Container */
+    .waveform-container {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .waveform-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 68px;
+      cursor: pointer;
+      border-radius: 6px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.04);
+    }
+
+    [data-theme="dark"] .waveform-canvas-wrap {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    #waveformCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .trim-sliders-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--fg-muted);
+    }
+
+    .trim-range-input {
+      flex: 1;
+      accent-color: var(--brand);
+      cursor: pointer;
+    }
+
+    /* Subtitle Token Editor */
+    .subtitles-tokens-container {
+      max-height: 160px;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 2px;
+    }
+
+    .sub-word-chip {
+      display: inline-flex;
+      align-items: center;
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 4px 8px;
+      gap: 6px;
+      transition: border-color 0.15s;
+    }
+
+    .sub-word-chip:hover,
+    .sub-word-chip.active {
+      border-color: var(--brand);
+    }
+
+    .sub-word-time {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--fg-subtle);
+      cursor: pointer;
+    }
+
+    .sub-word-input {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--fg);
+      outline: none;
+      min-width: 45px;
+      max-width: 130px;
+    }
+
+    .editor-action-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .btn-rerender {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s var(--ease);
+    }
+
+    .btn-rerender:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-rerender:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .modal-close-btn {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      font-size: 1.5rem;
+      color: var(--fg-muted);
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .modal-player-box {
+      width: 100%;
+      aspect-ratio: 9/16;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-player-box video {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: var(--crop-x, 50%) center;
-      transition: object-position 0.1s ease-out;
     }
 
-    .pulse-hot {
-      animation: pulse-dot 1.8s infinite;
-    }
-    @keyframes pulse-dot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.4); opacity: 0.5; }
-    }
-
-    /* Custom Range Sliders */
-    input[type=range] {
-      -webkit-appearance: none;
-      height: 6px;
-      border-radius: 99px;
-      background: var(--line);
-      outline: none;
-      max-width: 100%;
-    }
-    input[type=range]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: var(--brand);
-      cursor: pointer;
-      border: 2px solid #ffffff;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    /* Settings Modal */
+    .settings-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 110;
+      padding: 20px;
     }
 
-    /* Premium Custom Cursor (desktop fine pointer only) */
-    @media (hover: hover) and (pointer: fine) {
-      #cursorDot, #cursorRing {
-        position: fixed;
+    .settings-modal-backdrop.open {
+      display: flex;
+    }
+
+    .settings-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      max-width: 460px;
+      width: 100%;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line-subtle);
+    }
+
+    /* Drag & Drop Overlay */
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(47, 25, 235, 0.08);
+      border: 3px dashed var(--brand);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .drop-overlay.active {
+      display: flex;
+    }
+
+    .drop-box {
+      background: var(--card-bg);
+      padding: 28px 40px;
+      border-radius: 18px;
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--fg);
+      border: 1px solid var(--line);
+    }
+
+    /* Mobile */
+    @media (max-width: 860px) {
+      .sidebar {
+        position: absolute;
         top: 0;
+        bottom: 0;
         left: 0;
-        pointer-events: none;
-        z-index: 99999;
-        border-radius: 50%;
-        opacity: 0;
-        will-change: transform, width, height, opacity;
-        transition: opacity 0.22s ease, width 0.22s cubic-bezier(0.16, 1, 0.3, 1), height 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.2);
       }
 
-      #cursorDot {
-        width: 6px;
-        height: 6px;
-        background-color: var(--brand);
-        transform: translate3d(-50%, -50%, 0);
+      .sidebar.collapsed {
+        margin-left: -280px;
       }
 
-      #cursorRing {
-        width: 32px;
-        height: 32px;
-        border: 1.5px solid var(--brand);
-        background: transparent;
-        box-shadow: 0 0 14px -2px rgba(47, 25, 235, 0.35);
-        transform: translate3d(-50%, -50%, 0);
+      .workspace-top {
+        padding: 0 16px;
       }
 
-      [data-theme="dark"] #cursorRing {
-        box-shadow: 0 0 16px -1px rgba(79, 53, 255, 0.45);
-      }
-
-      #cursorRing.hover-button {
-        width: 52px;
-        height: 52px;
-        background: rgba(47, 25, 235, 0.12);
-        border-color: var(--brand);
-        box-shadow: 0 0 20px rgba(47, 25, 235, 0.4);
-      }
-      [data-theme="dark"] #cursorRing.hover-button {
-        background: rgba(79, 53, 255, 0.18);
-      }
-
-      #cursorRing.hover-link {
-        width: 42px;
-        height: 42px;
-        background: rgba(47, 25, 235, 0.08);
-        border-color: var(--brand);
-      }
-
-      #cursorRing.hover-card {
-        width: 46px;
-        height: 46px;
-        border-color: var(--hot);
-        box-shadow: 0 0 18px rgba(249, 78, 30, 0.32);
-      }
-      #cursorDot.hover-card {
-        background-color: var(--hot);
-      }
-
-      #cursorRing.clicking {
-        transform: translate3d(-50%, -50%, 0) scale(0.85) !important;
-      }
-      #cursorDot.clicking {
-        transform: translate3d(-50%, -50%, 0) scale(1.35) !important;
-      }
-
-      #cursorRing.hidden-cursor, #cursorDot.hidden-cursor {
-        opacity: 0 !important;
-      }
-    }
-
-    @media (hover: none) or (pointer: coarse), (prefers-reduced-motion: reduce) {
-      #cursorDot, #cursorRing {
-        display: none !important;
+      .chat-scroll-area {
+        padding: 24px 16px 120px;
       }
     }
   </style>
 </head>
-<body id="themeRoot" data-theme="light">
 
-  <div class="wrap pt-3 sm:pt-4 pb-12 sm:pb-16">
-    
-    <!-- ================= NAVBAR ================= -->
-    <header class="header-bar">
-      <!-- Brand Logo -->
-      <a href="#" class="bar-logo" aria-label="HyperClip Homepage">
-        <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full mr-1 flex-shrink-0" style="background-color: var(--brand);"></span>
-        <span>HyperClip</span><span style="color: var(--brand);">.</span>
-      </a>
+<body>
 
-      <!-- Desktop Navigation Links -->
-      <nav class="bar-nav hidden md:flex" aria-label="Main Navigation">
-        <a href="#preview">Studio Preview</a>
-        <a href="#features">Features</a>
-        <a href="#how-it-works">How It Works</a>
-        <a href="#github-section">GitHub</a>
-      </nav>
-
-      <!-- Right Controls -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Live Color Palette Swatches -->
-        <div class="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border" style="background: var(--paper-2); border-color: var(--line);" title="Swiss Architectural Palette">
-          <span class="w-3 h-3 rounded-full border border-black/15" style="background-color: #f4f1ea;"></span>
-          <span class="w-3 h-3 rounded-full border border-white/20" style="background-color: #000000;"></span>
-          <span class="w-3 h-3 rounded-full" style="background-color: #2f19eb;"></span>
-          <span class="w-3 h-3 rounded-full" style="background-color: #f94e1e;"></span>
-        </div>
-
-        <!-- Mode Toggle (Responsive Text) -->
-        <button onclick="toggleTheme()" id="themeBtn" aria-label="Toggle dark mode" class="text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-1.5 rounded-full border transition hover:border-black/30 flex items-center gap-1" style="background-color: var(--paper-2); border-color: var(--line); color: var(--ink);">
-          <span id="themeDot">●</span>
-          <span class="hidden xs:inline" id="themeLabel">Dark Mode</span>
-          <span class="xs:hidden" id="themeShort">Dark</span>
-        </button>
-
-        <!-- GitHub Repo Link (Desktop/Tablet) -->
-        <a href="https://github.com/Kartik-com/hyperclip" target="_blank" rel="noopener noreferrer" title="View on GitHub" class="p-2 rounded-full border transition hover:border-black/30 hidden sm:inline-flex" style="background-color: var(--paper-2); border-color: var(--line); color: var(--ink);">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-        </a>
-
-        <!-- Desktop Action CTA -->
-        <a href="#preview" class="bar-cta hidden sm:inline-flex">
-          <span>Try Studio</span>
-          <span>↓</span>
-        </a>
-
-        <!-- Mobile Hamburger Button -->
-        <button onclick="toggleMobileMenu()" id="mobileMenuBtn" aria-label="Open navigation menu" aria-expanded="false" class="md:hidden p-2 rounded-full border flex flex-col justify-center items-center gap-1 w-9 h-9 flex-shrink-0 cursor-pointer" style="background-color: var(--paper-2); border-color: var(--line);">
-          <span class="w-4 h-0.5 rounded-full transition-all" style="background-color: var(--ink);"></span>
-          <span class="w-4 h-0.5 rounded-full transition-all" style="background-color: var(--ink);"></span>
-          <span class="w-4 h-0.5 rounded-full transition-all" style="background-color: var(--ink);"></span>
-        </button>
-      </div>
-    </header>
-
-    <!-- ================= MOBILE DRAWER ================= -->
-    <div id="mobileDrawer" role="dialog" aria-modal="true" aria-label="Navigation Menu">
-      <button onclick="toggleMobileMenu()" aria-label="Close menu" class="absolute top-6 right-6 text-white text-3xl font-bold p-2 cursor-pointer">✕</button>
-      <a href="#preview" onclick="toggleMobileMenu()">Studio Preview</a>
-      <a href="#features" onclick="toggleMobileMenu()">Features</a>
-      <a href="#how-it-works" onclick="toggleMobileMenu()">How It Works</a>
-      <a href="#github-section" onclick="toggleMobileMenu()">GitHub</a>
-      <a href="#preview" onclick="toggleMobileMenu()" class="bar-cta mt-4 text-base py-3.5 px-8 w-full max-w-xs justify-center">
-        Try Studio ↓
-      </a>
+  <!-- Drag and Drop Overlay -->
+  <div class="drop-overlay" id="dropOverlay">
+    <div class="drop-box">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+      </svg>
+      <span>Drop your video file here to attach</span>
     </div>
+  </div>
 
-    <!-- ================= 1. HERO SECTION ================= -->
-    <section class="pt-8 sm:pt-12 pb-6 sm:pb-8">
-      <div class="flex items-center gap-2 pb-2 text-xs sm:text-sm font-bold flex-wrap" style="color: var(--ink-secondary);">
-        <span class="w-2.5 h-2.5 rounded-full pulse-hot flex-shrink-0" style="background-color: var(--hot);"></span>
-        <span class="uppercase tracking-wider text-[11px] sm:text-xs">Autonomous 9:16 Video Studio · Open Source</span>
-      </div>
+  <!-- Global File Picker -->
+  <input type="file" id="mediaFileInput" accept="video/mp4,video/quicktime,video/webm,video/x-matroska,video/*"
+    style="display: none;" onchange="handleFilePicked(event)">
 
-      <div class="hero-word">
-        HYPERCLIP<span style="color: var(--hot);">.</span>
-      </div>
+  <div class="app-layout">
 
-      <div class="max-w-3xl">
-        <h1 class="display text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tight break-words" style="color: var(--ink);">
-          Turn any video into viral 9:16 clips.
-        </h1>
-        <p class="text-[15px] sm:text-lg md:text-xl font-normal mt-3 sm:mt-3.5 leading-relaxed break-words" style="color: var(--ink-secondary);">
-          Extract high-retention moments automatically, test 3 viral hook formulas, and export vertical clips with safe-zone subtitles for Shorts, Reels, and TikTok.
-        </p>
-
-        <!-- Touch-Friendly, Responsive Action Buttons -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-5 sm:pt-6 w-full sm:w-auto">
-          <a href="#preview" class="bar-cta w-full sm:w-auto text-center justify-center text-sm sm:text-base font-bold py-3.5 px-6 sm:px-7 shadow-md">
-            <span>Explore Interactive Studio</span>
-            <span class="text-lg leading-none">↓</span>
+    <!-- ================= SIDEBAR (CLAUDE / CHATGPT 1:1) ================= -->
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="sidebar-header">
+          <a class="brand-link" href="http://localhost:8484">
+            <span class="brand-dot"></span>
+            <span>HyperClip</span>
           </a>
-          <a href="https://github.com/Kartik-com/hyperclip" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto text-center justify-center text-sm sm:text-base font-bold px-6 py-3.5 rounded-full border transition hover:border-black/50 inline-flex items-center gap-2.5 shadow-sm" style="background-color: var(--paper-2); border-color: var(--line); color: var(--ink);">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="flex-shrink-0"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-            <span>Star on GitHub</span>
+          <button class="btn-icon" title="Close sidebar" onclick="toggleSidebar()">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+              <line x1="9" y1="3" x2="9" y2="21" />
+            </svg>
+          </button>
+        </div>
+
+        <button class="btn-new-chat" onclick="startNewClip()">
+          <div class="btn-new-chat-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>New clip</span>
+          </div>
+          <span class="key-badge">N</span>
+        </button>
+
+        <div class="history-feed" id="historyFeed">
+          <div class="history-group-title" id="historyGroupTitle" style="display: none;">Recent Clips</div>
+          <div id="historyList">
+            <!-- Dynamically populated or clean subtle empty state -->
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="profile-pill" onclick="openSettingsModal()">
+          <div class="profile-pill-left">
+            <div class="profile-avatar">H</div>
+            <div class="profile-info">
+              <span class="profile-name">Studio Workspace</span>
+              <span class="profile-status">NVENC GPU Active</span>
+            </div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN CHAT WORKSPACE ================= -->
+    <main class="chat-workspace">
+
+      <!-- Top Bar (Clean, Model Dropdown, Zero Slop) -->
+      <div class="workspace-top">
+        <div class="top-left">
+          <button class="btn-icon" id="btnToggleSidebar" title="Toggle sidebar" onclick="toggleSidebar()">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+              <line x1="9" y1="3" x2="9" y2="21" />
+            </svg>
+          </button>
+
+          <!-- Model Selector (ChatGPT / Claude 1:1) -->
+          <div class="model-selector-wrap">
+            <button class="model-selector-btn" id="modelSelectorBtn" onclick="toggleModelDropdown(event)">
+              <span class="model-dot"></span>
+              <span id="selectedModelLabel">HyperClip 2.0</span>
+              <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="model-dropdown-menu" id="modelDropdown">
+              <div class="dropdown-item active" onclick="selectModelPreset('auto', 'HyperClip 2.0')">
+                <div class="dropdown-item-title">HyperClip 2.0 (Auto 9:16)</div>
+                <div class="dropdown-item-desc">Intelligent virality scoring & active crop</div>
+              </div>
+              <div class="dropdown-item" onclick="selectModelPreset('split', 'Podcast Solo (Active)')">
+                <div class="dropdown-item-title">Podcast Solo (Active)</div>
+                <div class="dropdown-item-desc">Speaker face-tracking & kinetic captions</div>
+              </div>
+              <div class="dropdown-item" onclick="selectModelPreset('centered', 'Gaming Stack (60/40)')">
+                <div class="dropdown-item-title">Gaming Stack (60/40)</div>
+                <div class="dropdown-item-desc">Facecam top and gameplay bottom</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="top-right">
+          <button class="btn-icon" title="Attach video file from any folder" onclick="triggerNativePicker()">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+            </svg>
+          </button>
+          <a class="btn-icon" href="http://localhost:3000" target="_blank" title="Product Landing Page (Port 3000)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" />
+            </svg>
           </a>
+          <button class="btn-icon" id="themeToggleBtn" title="Toggle theme (Light / Dark)" onclick="toggleTheme()">
+            <svg id="themeIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2">
+              <circle cx="12" cy="12" r="5" />
+              <path
+                d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+            </svg>
+          </button>
         </div>
       </div>
-    </section>
 
-    <!-- ================= 2. PRODUCT PREVIEW (STANDALONE INTERACTIVE STUDIO) ================= -->
-    <section id="preview" class="py-6 sm:py-8">
-      <div class="build-frame rounded-2xl p-3.5 sm:p-6 md:p-9 relative shadow-sm" style="background-color: var(--paper-2);">
-        
-        <span class="build-corner corner-tl"></span>
-        <span class="build-corner corner-tr"></span>
-        <span class="build-corner corner-bl"></span>
-        <span class="build-corner corner-br"></span>
+      <!-- Chat Scroll Area -->
+      <div class="chat-scroll-area" id="chatScrollArea" onclick="closeModelDropdown()">
 
-        <!-- Adaptive Top Label that never clips -->
-        <div class="build-name">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="flex-shrink-0"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
-          <span id="workbenchTitle" class="truncate">Interactive Studio · 9:16</span>
-          <span class="hidden sm:inline">· 1080 × 1920</span>
-        </div>
+        <!-- INITIAL STATE: Clean Welcome Screen -->
+        <div class="welcome-screen" id="welcomeScreen">
+          <h1 class="welcome-title">What video are we clipping today?</h1>
+          <p class="welcome-sub">Attach a video from any folder or paste a YouTube URL. HyperClip automatically
+            identifies retention hooks and formats 9:16 vertical shorts.</p>
 
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-7 md:gap-9 items-start">
-          
-          <!-- LEFT: 9:16 Focal Video Stage -->
-          <div class="col-span-1 md:col-span-5 flex flex-col items-center w-full min-w-0">
-            
-            <div id="videoContainer" class="w-full max-w-[230px] sm:max-w-[245px] aspect-[9/16] build-frame rounded-xl relative overflow-hidden flex flex-col justify-between shadow-2xl bg-black mx-auto">
-              
-              <span class="build-corner corner-tl"></span>
-              <span class="build-corner corner-tr"></span>
-              <span class="build-corner corner-bl"></span>
-              <span class="build-corner corner-br"></span>
+          <!-- Floating Prompt Box (ChatGPT / Claude 1:1) -->
+          <div class="prompt-box-card">
 
-              <!-- Real HTML5 Video Stream -->
-              <video id="studioVideo" poster="/assets/clip_vertical.jpg" class="video-viewport absolute inset-0 z-0 object-cover w-full h-full" playsinline loop muted>
-                <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4">
-              </video>
-
-              <!-- Safe Zone Guide Lines -->
-              <div id="safeZoneOverlay" class="absolute inset-0 build-guide-red pointer-events-none z-20 flex flex-col justify-between p-2.5 sm:p-3 opacity-80">
-                <div class="flex justify-between text-[8px] sm:text-[9px] font-extrabold" style="color: var(--hot);">
-                  <span>TOP SAFE</span>
-                  <span>1080×1920</span>
-                </div>
-                <div id="safeZoneBottom" class="flex justify-between items-end text-[8px] sm:text-[9px] font-extrabold pb-12" style="color: var(--hot);">
-                  <span id="safeZoneLabel">240PX SAFE ZONE</span>
-                  <span>UI CLEARANCE</span>
+            <!-- Attached Media Badge -->
+            <div class="attachment-pill" id="attachmentPill" style="display: none;">
+              <div class="attachment-file-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M23 7l-7 5 7 5V7z" />
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                </svg>
+              </div>
+              <div class="attachment-meta">
+                <span class="attachment-name" id="attachmentName">video.mp4</span>
+                <span class="attachment-size" id="attachmentSize">0 MB &middot; Ready</span>
+                <div class="attachment-bar-wrap">
+                  <div class="attachment-bar-fill" id="attachmentBarFill" style="width: 100%;"></div>
                 </div>
               </div>
-
-              <!-- Top Live Editable Hook Banner -->
-              <div class="px-2.5 sm:px-3 pt-2.5 sm:pt-3 z-30">
-                <div id="hookDisplay" class="p-2 sm:p-2.5 rounded-lg border text-[11px] sm:text-xs md:text-sm font-bold leading-snug text-center shadow break-words" style="background-color: var(--paper-card); border-color: var(--line); color: var(--ink);">
-                  "The counter-intuitive trade-off that changed the outcome."
-                </div>
-              </div>
-
-              <!-- Word-by-Word Caption Preview -->
-              <div class="px-2.5 sm:px-3 pb-6 sm:pb-8 z-30 text-center">
-                <div class="inline-block px-3 py-1.5 rounded-md border text-[11px] sm:text-xs md:text-sm font-extrabold shadow" style="background-color: var(--paper-card); border-color: var(--line); color: var(--ink);">
-                  THE MOMENT IT ALL <span style="color: var(--brand);">CLICKED</span>
-                </div>
-              </div>
-
+              <button class="attachment-remove-btn" type="button" title="Remove attachment"
+                onclick="removeAttachment()">&times;</button>
             </div>
 
-            <!-- Video Transport Controls (Fully Responsive Width) -->
-            <div class="w-full max-w-[230px] sm:max-w-[245px] mt-3 flex items-center justify-between text-xs sm:text-sm font-bold gap-2">
-              <button onclick="toggleVideoPlay()" id="btnPlay" class="px-2.5 sm:px-3 py-1.5 rounded-lg font-bold transition flex items-center justify-center gap-1 shadow-sm flex-1 cursor-pointer" style="background-color: var(--brand); color: #fff;">
-                ▶ PLAY
+            <div class="prompt-input-row">
+              <button class="btn-attach" title="Attach video from any folder" onclick="triggerNativePicker()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path
+                    d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                </svg>
               </button>
-              <button onclick="toggleVideoMute()" id="btnMute" class="px-2.5 sm:px-3 py-1.5 rounded-lg border transition shadow-sm flex-1 cursor-pointer" style="background-color: var(--paper-card); border-color: var(--line); color: var(--ink);">
-                🔇 UNMUTE
-              </button>
-              <span id="timecodeDisplay" class="mono text-[11px] sm:text-xs font-semibold whitespace-nowrap" style="color: var(--ink-secondary);">00:00 / 00:00</span>
+              <textarea class="prompt-textarea" id="mainInput" placeholder="Attach a video or paste a YouTube link..."
+                rows="1" oninput="handleInputChange(event)" onkeydown="handleInputKeydown(event)"></textarea>
             </div>
 
-          </div>
-
-          <!-- RIGHT: Controls Deck (Adaptive Grid Layout) -->
-          <div class="col-span-1 md:col-span-7 space-y-3.5 sm:space-y-4 w-full min-w-0">
-            
-            <!-- Ingest Footage Quick Selector -->
-            <div class="border rounded-xl p-3.5 sm:p-5 space-y-2.5 shadow-sm" style="background-color: var(--paper-card); border-color: var(--line);">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <span class="font-extrabold uppercase tracking-wider text-xs sm:text-sm" style="color: var(--ink);">Demo Footage</span>
-                <label class="cursor-pointer font-bold text-xs sm:text-sm underline transition hover:opacity-80" style="color: var(--brand);">
-                  Upload Custom MP4 ↗
-                  <input type="file" accept="video/mp4,video/webm" class="hidden" onchange="handleManualFile(event)">
-                </label>
-              </div>
-              <select id="videoSelect" onchange="onVideoSelectChange(this.value)" aria-label="Select source video" class="w-full p-2.5 sm:p-3 rounded-lg border text-xs sm:text-sm md:text-base font-semibold outline-none cursor-pointer max-w-full" style="background-color: var(--paper); border-color: var(--line); color: var(--ink);">
-                <option value="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4">Keynote & Product Demo (Landscape 1080p)</option>
-                <option value="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4">Outdoor Adventure & Drone Cut (Landscape)</option>
-                <option value="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4">Podcast & Studio Dialogue (Sample)</option>
-              </select>
-            </div>
-
-            <!-- Crop Pan Controller -->
-            <div class="border rounded-xl p-3.5 sm:p-5 space-y-2 shadow-sm" style="background-color: var(--paper-card); border-color: var(--line);">
-              <div class="flex items-center justify-between">
-                <span class="font-extrabold uppercase tracking-wider text-xs sm:text-sm" style="color: var(--ink);">Dynamic Crop Pan</span>
-                <span id="cropValText" class="font-extrabold text-xs sm:text-sm" style="color: var(--brand);">50% (Centered)</span>
-              </div>
-              <input type="range" id="cropRange" min="0" max="100" value="50" oninput="onCropChange(this.value)" aria-label="Horizontal Crop Pan" class="w-full">
-              <div class="flex justify-between text-xs sm:text-sm font-semibold pt-0.5" style="color: var(--ink-secondary);">
-                <span>← 0% Left</span>
-                <span>50% Center</span>
-                <span>100% Right →</span>
-              </div>
-            </div>
-
-            <!-- 3 A/B Hook Formulas (Stacks cleanly on mobile & tablet) -->
-            <div class="border rounded-xl p-3.5 sm:p-5 space-y-3 shadow-sm" style="background-color: var(--paper-card); border-color: var(--line);">
-              <div class="flex items-center justify-between flex-wrap gap-1">
-                <span class="font-extrabold uppercase tracking-wider text-xs sm:text-sm" style="color: var(--ink);">A/B Retention Hook Matrix</span>
-                <span class="font-bold text-xs sm:text-sm" style="color: var(--brand);">3 Tested Formulas</span>
-              </div>
-
-              <input type="text" id="liveHookInput" value="The counter-intuitive trade-off that changed the outcome." oninput="onHookInputChange(this.value)" aria-label="Edit hook banner" class="w-full p-2.5 sm:p-3 rounded-lg border font-bold text-xs sm:text-sm md:text-base outline-none transition focus:border-brand shadow-inner" style="background-color: var(--paper); border-color: var(--brand); color: var(--ink);">
-
-              <!-- Mobile: 1 col | Large Mobile: 3 col | Tablet/Small Desktop: 1 col | Large Desktop: 3 col -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 xl:grid-cols-3 gap-2 sm:gap-2.5 pt-1">
-                <button onclick="applyPresetHook('The subtle decision that altered the entire outcome.', '2.46×')" class="p-2.5 sm:p-3 rounded-lg border text-left cursor-pointer transition hover:border-black/50" style="background-color: var(--paper-2); border-color: var(--brand);">
-                  <div class="text-[11px] sm:text-xs font-extrabold tracking-wide" style="color: var(--brand);">2.46× MULTIPLIER</div>
-                  <div class="font-bold text-xs sm:text-sm md:text-base mt-0.5 sm:mt-1 break-words" style="color: var(--ink);">Number Promise</div>
+            <div class="prompt-actions-row">
+              <div class="pills-group">
+                <button class="pill-select" id="pillLayout" onclick="cycleLayout()">
+                  <span>Layout: <b id="layoutLabel">Auto 9:16</b></span>
                 </button>
-
-                <button onclick="applyPresetHook('Why 90% of creators optimize the wrong bottleneck.', '1.68×')" class="p-2.5 sm:p-3 rounded-lg border text-left cursor-pointer transition hover:border-black/50" style="background-color: var(--paper-2); border-color: var(--line);">
-                  <div class="text-[11px] sm:text-xs font-extrabold tracking-wide" style="color: var(--hot);">1.68× MULTIPLIER</div>
-                  <div class="font-bold text-xs sm:text-sm md:text-base mt-0.5 sm:mt-1 break-words" style="color: var(--ink);">Shock Fact</div>
+                <button class="pill-select" id="pillCaptions" onclick="cycleCaptions()">
+                  <span>Captions: <b id="captionLabel">Kinetic</b></span>
                 </button>
-
-                <button onclick="applyPresetHook('Notice what happens the exact second this technique is applied.', '1.48×')" class="p-2.5 sm:p-3 rounded-lg border text-left cursor-pointer transition hover:border-black/50" style="background-color: var(--paper-2); border-color: var(--line);">
-                  <div class="text-[11px] sm:text-xs font-extrabold tracking-wide" style="color: var(--ink);">1.48× MULTIPLIER</div>
-                  <div class="font-bold text-xs sm:text-sm md:text-base mt-0.5 sm:mt-1 break-words" style="color: var(--ink);">Curiosity Gap</div>
+                <button class="pill-select" id="pillFillers" onclick="toggleFillers()">
+                  <span id="fillersLabel">Cut Fillers: On</span>
                 </button>
               </div>
-            </div>
 
-            <!-- Safe-Zone Slider & Export CTA (Adaptive Stack on Mobile & Tablet, Row on XL Desktop) -->
-            <div class="border rounded-xl p-3.5 sm:p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5 sm:gap-4 shadow-sm" style="background-color: var(--paper-card); border-color: var(--line);">
-              <div class="flex items-center justify-between xl:justify-start gap-2.5 sm:gap-3 w-full xl:w-auto">
-                <span class="font-extrabold text-xs sm:text-sm md:text-base whitespace-nowrap" style="color: var(--ink);">Safe Zone:</span>
-                <input type="range" min="160" max="320" value="240" oninput="onSafeZoneChange(this.value)" aria-label="Safe Zone Height" style="accent-color: var(--hot);" class="w-24 sm:w-28 flex-1 sm:flex-initial">
-                <span id="safeZoneDisplay" class="font-extrabold text-sm sm:text-base md:text-lg whitespace-nowrap" style="color: var(--hot);">240px</span>
+              <button class="btn-send" id="btnSend" onclick="submitVideo()" disabled>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M12 19V5M5 12l7-7 7 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Universal Layout Selector Chips -->
+          <div class="suggestions-row" id="layoutChipsRow">
+            <div class="chip-btn active" id="chip-auto" onclick="setLayout('auto')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="5" y="2" width="14" height="20" rx="3" />
+                <circle cx="12" cy="9" r="3" />
+                <path d="M7 19c0-2.8 2.2-5 5-5s5 2.2 5 5" />
+              </svg>
+              <span>Solo Speaker (Auto 9:16)</span>
+            </div>
+            <div class="chip-btn" id="chip-split" onclick="setLayout('gaming_facecam')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path d="M3 13h18" />
+              </svg>
+              <span>Split-Screen (Stream / Reaction)</span>
+            </div>
+            <div class="chip-btn" id="chip-centered" onclick="setLayout('solo')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+              </svg>
+              <span>Center Speaker (Face Tracking)</span>
+            </div>
+            <div class="chip-btn" id="chip-podcast" onclick="setLayout('podcast_split')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path d="M12 3v18" />
+              </svg>
+              <span>Podcast (Two-Speaker Split)</span>
+            </div>
+            <div class="chip-btn" id="chip-fitblur" onclick="setLayout('fit_blur')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="6" width="20" height="12" rx="2" />
+              </svg>
+              <span>Fit & Blur (Full Action)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVE STATE: Live Conversation Thread -->
+        <div class="chat-thread-container" id="chatThread" style="display: none;">
+          <!-- Dynamically populated with real User message & real Agent progress -->
+        </div>
+
+      </div>
+
+      <!-- Bottom Docked Prompt Box (Visible during Active Chat Thread) -->
+      <div class="docked-input-wrapper" id="dockedInputWrap" style="display: none;">
+            <div class="prompt-box-card" style="box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);">
+
+              <div class="attachment-pill" id="dockedAttachmentPill" style="display: none;">
+                <div class="attachment-file-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 7l-7 5 7 5V7z" />
+                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                  </svg>
+                </div>
+                <div class="attachment-meta">
+                  <span class="attachment-name" id="dockedAttachmentName">video.mp4</span>
+                  <span class="attachment-size" id="dockedAttachmentSize">0 MB &middot; Ready</span>
+                  <div class="attachment-bar-wrap">
+                    <div class="attachment-bar-fill" id="dockedAttachmentBarFill" style="width: 100%;"></div>
+                  </div>
+                </div>
+                <button class="attachment-remove-btn" type="button" title="Remove attachment"
+                  onclick="removeAttachment()">&times;</button>
               </div>
 
-              <button onclick="runLocalPipeline()" id="btnRunPipeline" class="bar-cta w-full xl:w-auto py-3 px-4 sm:px-6 text-xs sm:text-sm md:text-base font-bold justify-center text-center shadow-md cursor-pointer whitespace-normal xl:whitespace-nowrap">
-                <span>Export 9:16 Clips (3 Hooks)</span>
-                <span class="text-base sm:text-lg leading-none">→</span>
-              </button>
-            </div>
-
-            <!-- Feedback Log Toast -->
-            <div id="pipelineToast" class="hidden p-3.5 rounded-xl border text-xs sm:text-sm font-bold transition shadow-md" style="background-color: var(--paper-2); border-color: var(--brand); color: var(--ink);">
-              <span id="toastMsg">Ready</span>
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ================= 3. FEATURES (HIGH READABILITY) ================= -->
-    <section id="features" class="py-8 sm:py-12 border-t" style="border-color: var(--line);">
-      <div class="mb-6 sm:mb-8">
-        <div class="text-xs sm:text-sm uppercase tracking-wider font-extrabold" style="color: var(--brand);">Core Capabilities</div>
-        <h2 class="display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight mt-1 sm:mt-1.5 break-words" style="color: var(--ink);">
-          Everything needed for high-retention short-form video.
-        </h2>
-      </div>
-
-      <!-- Spacious, High-Contrast Responsive Grid: 1 col on mobile, 2 col on tablet, 4 col on desktop -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        
-        <div class="p-5 sm:p-6 rounded-2xl border space-y-2 sm:space-y-2.5 shadow-sm transition hover:shadow-md min-w-0" style="background-color: var(--paper-card); border-color: var(--line);">
-          <div class="mono font-extrabold text-sm sm:text-base" style="color: var(--brand);">01</div>
-          <h3 class="font-extrabold text-base sm:text-lg md:text-xl tracking-tight leading-snug break-words" style="color: var(--ink);">Smart Soundbite Detection</h3>
-          <p class="text-sm sm:text-[15px] md:text-base leading-relaxed font-normal break-words" style="color: var(--ink-secondary);">
-            Pinpoints high-retention 30–60 second dialogue segments automatically based on speech pacing and narrative emphasis.
-          </p>
-        </div>
-
-        <div class="p-5 sm:p-6 rounded-2xl border space-y-2 sm:space-y-2.5 shadow-sm transition hover:shadow-md min-w-0" style="background-color: var(--paper-card); border-color: var(--line);">
-          <div class="mono font-extrabold text-sm sm:text-base" style="color: var(--hot);">02</div>
-          <h3 class="font-extrabold text-base sm:text-lg md:text-xl tracking-tight leading-snug break-words" style="color: var(--ink);">A/B Hook Multiplier</h3>
-          <p class="text-sm sm:text-[15px] md:text-base leading-relaxed font-normal break-words" style="color: var(--ink-secondary);">
-            Generates 3 distinct viral headline angles (Curiosity Gap, Shock Fact, Number Promise) to test across platforms.
-          </p>
-        </div>
-
-        <div class="p-5 sm:p-6 rounded-2xl border space-y-2 sm:space-y-2.5 shadow-sm transition hover:shadow-md min-w-0" style="background-color: var(--paper-card); border-color: var(--line);">
-          <div class="mono font-extrabold text-sm sm:text-base" style="color: var(--brand);">03</div>
-          <h3 class="font-extrabold text-base sm:text-lg md:text-xl tracking-tight leading-snug break-words" style="color: var(--ink);">Dynamic 9:16 Centering</h3>
-          <p class="text-sm sm:text-[15px] md:text-base leading-relaxed font-normal break-words" style="color: var(--ink-secondary);">
-            Auto-reframes landscape footage to vertical 9:16 format, keeping active speakers centered without manual keyframing.
-          </p>
-        </div>
-
-        <div class="p-5 sm:p-6 rounded-2xl border space-y-2 sm:space-y-2.5 shadow-sm transition hover:shadow-md min-w-0" style="background-color: var(--paper-card); border-color: var(--line);">
-          <div class="mono font-extrabold text-sm sm:text-base" style="color: var(--hot);">04</div>
-          <h3 class="font-extrabold text-base sm:text-lg md:text-xl tracking-tight leading-snug break-words" style="color: var(--ink);">Safe-Zone Shield</h3>
-          <p class="text-sm sm:text-[15px] md:text-base leading-relaxed font-normal break-words" style="color: var(--ink-secondary);">
-            Enforces strict platform margins so captions and titles never sit behind TikTok, Reels, or Shorts interface buttons.
-          </p>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ================= 4. HOW IT WORKS (HIGH READABILITY) ================= -->
-    <section id="how-it-works" class="py-8 sm:py-12 border-t" style="border-color: var(--line);">
-      <div class="mb-6 sm:mb-8">
-        <div class="text-xs sm:text-sm uppercase tracking-wider font-extrabold" style="color: var(--brand);">How It Works</div>
-        <h2 class="display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight mt-1 sm:mt-1.5 break-words" style="color: var(--ink);">
-          From raw footage to published clip in three steps.
-        </h2>
-      </div>
-
-      <!-- 1 col on mobile, 3 col on tablet & desktop -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 sm:gap-7">
-        
-        <div class="p-5 sm:p-7 md:p-8 rounded-2xl border space-y-3 sm:space-y-3.5 shadow-sm min-w-0" style="background-color: var(--paper-card); border-color: var(--line);">
-          <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center font-extrabold text-sm sm:text-base flex-shrink-0" style="background-color: var(--paper-2); color: var(--brand);">
-            1
-          </div>
-          <h3 class="font-extrabold text-lg sm:text-xl md:text-2xl tracking-tight break-words" style="color: var(--ink);">Ingest Raw Footage</h3>
-          <p class="text-sm sm:text-[15px] md:text-base leading-relaxed font-normal break-words" style="color: var(--ink-secondary);">
-            Select any landscape video, podcast, or stream recording. The engine extracts audio and timestamps automatically.
-          </p>
-        </div>
-
-        <div class="p-5 sm:p-7 md:p-8 rounded-2xl border space-y-3 sm:space-y-3.5 shadow-sm min-w-0" style="background-color: var(--paper-card); border-color: var(--brand);">
-          <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center font-extrabold text-sm sm:text-base flex-shrink-0" style="background-color: var(--brand); color: #ffffff;">
-            2
-          </div>
-          <h3 class="font-extrabold text-lg sm:text-xl md:text-2xl tracking-tight break-words" style="color: var(--ink);">Detect & Formulate Hooks</h3>
-          <p class="text-sm sm:text-[15px] md:text-base leading-relaxed font-normal break-words" style="color: var(--ink-secondary);">
-            AI scores retention moments and crafts 3 viral hook variations tailored to maximize click-through and completion rates.
-          </p>
-        </div>
-
-        <div class="p-5 sm:p-7 md:p-8 rounded-2xl border space-y-3 sm:space-y-3.5 shadow-sm min-w-0" style="background-color: var(--paper-card); border-color: var(--line);">
-          <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center font-extrabold text-sm sm:text-base flex-shrink-0" style="background-color: var(--paper-2); color: var(--hot);">
-            3
-          </div>
-          <h3 class="font-extrabold text-lg sm:text-xl md:text-2xl tracking-tight break-words" style="color: var(--ink);">Export & Publish 9:16</h3>
-          <p class="text-sm sm:text-[15px] md:text-base leading-relaxed font-normal break-words" style="color: var(--ink-secondary);">
-            Export crisp 1080×1920 vertical MP4s with word-synced animated subtitles positioned safely within platform UI bounds.
-          </p>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ================= 5. GITHUB & FINAL CTA ================= -->
-    <section id="github-section" class="py-8 sm:py-12 border-t" style="border-color: var(--line);">
-      <div class="border rounded-2xl p-4 sm:p-7 md:p-10 relative overflow-hidden shadow-sm" style="background-color: var(--paper-card); border-color: var(--line);">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-7 items-center">
-          
-          <div class="md:col-span-7 space-y-3 min-w-0 max-w-full">
-            <div class="text-xs sm:text-sm uppercase tracking-wider font-extrabold" style="color: var(--brand);">Open-Source Project</div>
-            <h2 class="display text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-tight break-words" style="color: var(--ink);">
-              Built transparently for creators and developers.
-            </h2>
-            <p class="text-sm sm:text-base md:text-lg leading-relaxed break-words" style="color: var(--ink-secondary);">
-              HyperClip is an open-source video intelligence project. The core clipping engine and architecture are designed for high-retention short-form production.
-            </p>
-            <div class="flex flex-col sm:flex-row flex-wrap gap-3 pt-2 w-full sm:w-auto">
-              <a href="https://github.com/Kartik-com/hyperclip" target="_blank" rel="noopener noreferrer" class="bar-cta w-full sm:w-auto justify-center text-center inline-flex items-center gap-2.5 text-sm sm:text-base font-bold py-3 px-6 shadow-sm">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" class="flex-shrink-0"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-                <span>View on GitHub</span>
-              </a>
-
-              <button onclick="copyCloneCommand()" id="btnCopyClone" class="w-full sm:w-auto justify-center text-center text-sm sm:text-base font-bold px-5 py-3 rounded-full border transition hover:border-black/50 inline-flex items-center gap-2 shadow-sm cursor-pointer" style="background-color: var(--paper-2); border-color: var(--line); color: var(--ink);">
-                <svg id="copyIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="flex-shrink-0"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                <span id="copyLabel">Copy clone command</span>
-              </button>
+              <div class="prompt-input-row">
+                <button class="btn-attach" title="Attach video file" onclick="triggerNativePicker()">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                      d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                  </svg>
+                </button>
+                <textarea class="prompt-textarea" id="dockedInput"
+                  placeholder="Attach another video or ask for adjustments..." rows="1"
+                  oninput="handleDockedChange(event)" onkeydown="handleDockedKeydown(event)"></textarea>
+                <button class="btn-send" id="btnSendDocked" onclick="submitDockedVideo()" disabled>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M12 19V5M5 12l7-7 7 7" />
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
 
-          <!-- Code Box with min-w-0 to prevent Grid blowout -->
-          <div class="md:col-span-5 p-3.5 sm:p-4 rounded-xl space-y-2 border shadow-inner min-w-0 max-w-full overflow-hidden" style="background-color: #0c0d12; border-color: var(--line); color: #f2f4f8;">
-            <div class="flex items-center justify-between border-b pb-2 border-white/10 text-white/70 text-xs sm:text-sm font-semibold">
-              <span>GitHub Repository</span>
-              <span class="mono text-xs font-bold text-brand">GIT</span>
-            </div>
-            <pre class="mono overflow-x-auto text-[11px] sm:text-xs md:text-sm leading-relaxed text-green-400 py-1 max-w-full"><code class="break-all sm:break-normal whitespace-pre-wrap sm:whitespace-pre">git clone https://github.com/Kartik-com/hyperclip.git
-cd hyperclip</code></pre>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= 6. CLEAN MINIMAL FOOTER ================= -->
-    <footer class="pt-8 sm:pt-10 pb-6 border-t text-sm" style="border-color: var(--line); color: var(--ink-secondary);">
-      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-5 pb-6">
-        <div class="space-y-1">
-          <div class="bar-logo text-lg">
-            <span class="w-3 h-3 rounded-full mr-1 flex-shrink-0" style="background-color: var(--brand);"></span>
-            <span>HyperClip</span><span style="color: var(--brand);">.</span>
-          </div>
-          <p class="text-xs sm:text-sm" style="color: var(--ink-secondary);">
-            Autonomous 9:16 vertical video studio for creators and teams.
-          </p>
-        </div>
-
-        <div class="flex flex-wrap gap-4 sm:gap-6 text-xs sm:text-sm font-bold" style="color: var(--ink);">
-          <a href="#preview" class="hover:underline">Studio Preview</a>
-          <a href="#features" class="hover:underline">Features</a>
-          <a href="#how-it-works" class="hover:underline">How It Works</a>
-          <a href="https://github.com/Kartik-com/hyperclip" target="_blank" rel="noopener noreferrer" class="hover:underline">GitHub ↗</a>
-        </div>
-      </div>
-
-      <div class="pt-5 border-t flex flex-col sm:flex-row justify-between items-center gap-2 text-xs sm:text-sm text-center sm:text-left" style="border-color: var(--line); color: var(--ink-secondary);">
-        <div>© 2026 HyperClip Open Source Project. All rights reserved.</div>
-        <div class="flex items-center gap-2 flex-wrap justify-center">
-          <span>Swiss Architectural Aesthetics</span>
-          <span>·</span>
-          <span>MIT Licensed</span>
-        </div>
-      </div>
-    </footer>
+    </main>
 
   </div>
 
+  <!-- Video Studio & Waveform Trimmer Modal -->
+  <div class="video-modal-backdrop" id="videoModal" onclick="closeModal(event)">
+    <div class="modal-content-card" onclick="event.stopPropagation()">
+      <button class="modal-close-btn" onclick="closeModal()">&times;</button>
+
+      <div class="modal-header-row">
+        <div>
+          <div style="font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em;" id="modalClipTitle">Studio Clip
+            Editor</div>
+          <div style="font-size: 0.82rem; color: var(--fg-muted); margin-top: 2px;">Waveform Trimming · Word Subtitles ·
+            High-Retention Hook</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span
+            style="font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; background: var(--brand-light); color: var(--brand);"
+            id="modalScoreBadge">Retention: 95%</span>
+        </div>
+      </div>
+
+      <div class="editor-layout-grid">
+        <!-- Left: Video Player Column -->
+        <div class="editor-player-column">
+          <div class="modal-player-box">
+            <video id="modalVideoPlayer" playsinline preload="auto" controls></video>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--fg-muted);"
+              id="videoTimeDisplay">00:00.0 / 00:00.0</span>
+            <div style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--fg-subtle);">
+              9:16 Vertical Short
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Editor Controls Column -->
+        <div class="editor-controls-column">
+
+          <!-- Viral Hook Title Section -->
+          <div class="editor-card-section">
+            <div class="editor-section-title">
+              <span>Viral Hook Title (Top 3.5s Margin)</span>
+              <span style="font-family: var(--font-mono); font-size: 0.72rem;">Safe Zone: 180px</span>
+            </div>
+            <input type="text" class="hook-input" id="editorHookInput" placeholder="Enter high-impact hook title..." />
+            <div class="hook-variant-chips" id="editorHookVariants">
+              <!-- Dynamically populated variant chips -->
+            </div>
+          </div>
+
+          <!-- Audio Waveform Timeline & Trim -->
+          <div class="editor-card-section">
+            <div class="editor-section-title">
+              <span>Audio Waveform Trimmer</span>
+              <span id="trimDurationLabel"
+                style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--brand); font-weight: 700;">Trim:
+                30.0s</span>
+            </div>
+            <div class="waveform-container">
+              <div class="waveform-canvas-wrap" id="waveformWrap" onclick="seekWaveform(event)">
+                <canvas id="waveformCanvas" width="600" height="70"></canvas>
+              </div>
+              <div class="trim-sliders-row">
+                <span>In:</span>
+                <input type="range" class="trim-range-input" id="trimInSlider" min="0" max="60" step="0.1" value="0"
+                  oninput="onTrimChange()" />
+                <span id="trimInDisplay">0.0s</span>
+                <span style="margin-left: 12px;">Out:</span>
+                <input type="range" class="trim-range-input" id="trimOutSlider" min="0" max="60" step="0.1" value="30"
+                  oninput="onTrimChange()" />
+                <span id="trimOutDisplay">30.0s</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kinetic Subtitles Word-by-Word Editor -->
+          <div class="editor-card-section">
+            <div class="editor-section-title">
+              <span>Word-Synced Subtitles</span>
+              <span id="subtitlesCountLabel" style="font-family: var(--font-mono); font-size: 0.75rem;">0 words</span>
+            </div>
+            <div class="subtitles-tokens-container" id="editorSubtitlesTokens">
+              <!-- Dynamically rendered word tokens -->
+            </div>
+          </div>
+
+          <!-- Composition Layout Selector in Editor -->
+          <div class="editor-card-section" style="padding: 12px 18px;">
+            <div class="editor-section-title" style="margin-bottom: 8px;">
+              <span>Composition Layout</span>
+              <span id="editorActiveLayoutLabel"
+                style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--brand); font-weight: 700;">Auto
+                Smart</span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="chip-btn" onclick="setEditorLayout('auto')">Auto Smart</button>
+              <button type="button" class="chip-btn" onclick="setEditorLayout('gaming_facecam')">Gaming 60/40</button>
+              <button type="button" class="chip-btn" onclick="setEditorLayout('podcast_split')">Podcast 50/50</button>
+              <button type="button" class="chip-btn" onclick="setEditorLayout('fit_blur')">Fit & Blur</button>
+              <button type="button" class="chip-btn" onclick="setEditorLayout('solo')">Solo Pan-Scan</button>
+            </div>
+          </div>
+
+          <!-- Action Footer -->
+          <div class="editor-action-footer">
+            <div style="font-size: 0.82rem; color: var(--fg-muted);" id="rerenderStatusText">
+              Ready to re-render with NVENC acceleration.
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <button class="btn-download-clip" style="width: auto; padding: 10px 18px;" onclick="downloadModalClip()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+                </svg>
+                <span>Download MP4</span>
+              </button>
+              <button class="btn-rerender" id="btnRerender" onclick="rerenderCurrentClip()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="6" cy="6" r="3" />
+                  <circle cx="6" cy="18" r="3" />
+                  <line x1="20" y1="4" x2="8.12" y2="15.88" />
+                  <line x1="14.47" y1="14.48" x2="20" y2="20" />
+                  <line x1="8.12" y1="8.12" x2="12" y2="12" />
+                </svg>
+                <span>Re-Render & Burn</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="settings-modal-backdrop" id="settingsModal" onclick="closeSettingsModal(event)">
+    <div class="settings-card" onclick="event.stopPropagation()">
+      <button class="modal-close-btn" onclick="closeSettingsModal()">&times;</button>
+      <div style="font-weight: 800; font-size: 1.2rem; color: var(--fg);">Studio Settings</div>
+
+      <div class="settings-row">
+        <div>
+          <div style="font-weight: 600; font-size: 0.95rem;">Clear Generation History</div>
+          <div style="font-size: 0.8rem; color: var(--fg-muted);">Purges saved sessions and rendered clips in output
+            folder</div>
+        </div>
+        <button
+          style="padding: 7px 14px; border-radius: 6px; background: rgba(249, 78, 30, 0.1); color: var(--hot); font-weight: 700; font-size: 0.85rem;"
+          onclick="clearAllHistory()">Clear All</button>
+      </div>
+
+      <div class="settings-row">
+        <div>
+          <div style="font-weight: 600; font-size: 0.95rem;">Interface Theme</div>
+          <div style="font-size: 0.8rem; color: var(--fg-muted);">Switch between light and dark modes</div>
+        </div>
+        <button
+          style="padding: 7px 14px; border-radius: 6px; background: var(--pill-bg); color: var(--fg); font-weight: 600; font-size: 0.85rem;"
+          onclick="toggleTheme()">Toggle</button>
+      </div>
+
+      <div class="settings-row" style="border-bottom: none;">
+        <div>
+          <div style="font-weight: 600; font-size: 0.95rem;">Landing Page</div>
+          <div style="font-size: 0.8rem; color: var(--fg-muted);">Open HyperClip product homepage (port 3000)</div>
+        </div>
+        <a href="http://localhost:3000" target="_blank"
+          style="padding: 7px 14px; border-radius: 6px; background: var(--pill-bg); color: var(--brand); font-weight: 700; font-size: 0.85rem;">Open
+          ↗</a>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const video = document.getElementById('studioVideo');
-    const timecodeDisplay = document.getElementById('timecodeDisplay');
-    const btnPlay = document.getElementById('btnPlay');
-    const btnMute = document.getElementById('btnMute');
-    let isDark = false;
+    // State Architecture (100% Real, Claude / ChatGPT Standard)
+    let currentLayout = 'auto';
+    let currentCaptions = 'kinetic';
+    let cutFillers = true;
+    let pollInterval = null;
 
-    // Mobile Drawer with Scroll Lock and Escape Key
-    function toggleMobileMenu() {
-      const drawer = document.getElementById('mobileDrawer');
-      const btn = document.getElementById('mobileMenuBtn');
-      const isOpen = drawer.classList.toggle('open');
-      btn.setAttribute('aria-expanded', isOpen);
-      if (isOpen) {
-        document.body.style.overflow = 'hidden';
-      } else {
-        document.body.style.overflow = '';
-      }
+    let currentAttachedFile = null;
+    let uploadXhr = null;
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        const drawer = document.getElementById('mobileDrawer');
-        if (drawer.classList.contains('open')) {
-          toggleMobileMenu();
-        }
-      }
-    });
-
-    // Copy Clone Command
-    function copyCloneCommand() {
-      const cmd = 'git clone https://github.com/Kartik-com/hyperclip.git';
-      navigator.clipboard.writeText(cmd).then(() => {
-        const label = document.getElementById('copyLabel');
-        const original = label.innerText;
-        label.innerText = 'Copied to clipboard!';
-        setTimeout(() => { label.innerText = original; }, 2200);
-      }).catch(() => {
-        alert('Clone command: ' + cmd);
-      });
+    // Sidebar Toggle
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('collapsed');
     }
 
-    // Video Ingestion Switcher
-    function onVideoSelectChange(url) {
-      if (!url) return;
-      video.src = url;
-      video.play().then(() => {
-        btnPlay.innerText = '⏸ PAUSE';
-      }).catch(() => {
-        btnPlay.innerText = '▶ PLAY';
-      });
+    // Model Selector Dropdown
+    function toggleModelDropdown(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('modelDropdown');
+      const btn = document.getElementById('modelSelectorBtn');
+      menu.classList.toggle('open');
+      btn.classList.toggle('open');
     }
 
-    // Custom File Ingestion via Drag or File Input
-    function handleManualFile(event) {
-      const file = event.target.files[0];
+    function closeModelDropdown() {
+      document.getElementById('modelDropdown').classList.remove('open');
+      document.getElementById('modelSelectorBtn').classList.remove('open');
+    }
+
+    function selectModelPreset(layoutMode, label) {
+      setLayout(layoutMode);
+      document.getElementById('selectedModelLabel').innerText = label;
+      closeModelDropdown();
+    }
+
+    // File Picker Trigger
+    function triggerNativePicker() {
+      document.getElementById('mediaFileInput').click();
+    }
+
+    function handleFilePicked(e) {
+      const file = e.target.files && e.target.files[0];
       if (file) {
-        const objUrl = URL.createObjectURL(file);
-        video.src = objUrl;
-        video.play().then(() => {
-          btnPlay.innerText = '⏸ PAUSE';
-        }).catch(() => {
-          btnPlay.innerText = '▶ PLAY';
-        });
-        document.getElementById('workbenchTitle').innerText = `Active Footage · ${file.name}`;
+        attachAndUploadFile(file);
       }
+      e.target.value = '';
     }
 
-    video.addEventListener('timeupdate', () => {
-      timecodeDisplay.innerText = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+    // Stream and Attach Video File (ChatGPT / Claude 1:1)
+    function attachAndUploadFile(file) {
+      const isVideo = file.type.startsWith('video/') || /\.(mp4|mov|avi|mkv|webm|m4v)$/i.test(file.name);
+      if (!isVideo) {
+        alert('Please select a valid video file (.mp4, .mov, .mkv, .webm).');
+        return;
+      }
+
+      const pill = document.getElementById('attachmentPill');
+      const nameEl = document.getElementById('attachmentName');
+      const sizeEl = document.getElementById('attachmentSize');
+      const barFill = document.getElementById('attachmentBarFill');
+
+      const dockedPill = document.getElementById('dockedAttachmentPill');
+      const dockedName = document.getElementById('dockedAttachmentName');
+      const dockedSize = document.getElementById('dockedAttachmentSize');
+      const dockedBar = document.getElementById('dockedAttachmentBarFill');
+
+      pill.style.display = 'flex';
+      dockedPill.style.display = 'flex';
+
+      nameEl.innerText = file.name;
+      dockedName.innerText = file.name;
+
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+      sizeEl.innerText = `${sizeMb} MB · Uploading 0%`;
+      dockedSize.innerText = `${sizeMb} MB · Uploading 0%`;
+
+      barFill.style.width = '0%';
+      dockedBar.style.width = '0%';
+      barFill.style.background = 'var(--brand)';
+      dockedBar.style.background = 'var(--brand)';
+
+      document.getElementById('btnSend').disabled = true;
+      document.getElementById('btnSendDocked').disabled = true;
+
+      if (uploadXhr) uploadXhr.abort();
+
+      uploadXhr = new XMLHttpRequest();
+      uploadXhr.open('POST', `/api/upload?filename=${encodeURIComponent(file.name)}`);
+      uploadXhr.setRequestHeader('Content-Type', 'application/octet-stream');
+
+      uploadXhr.upload.onprogress = (evt) => {
+        if (evt.lengthComputable) {
+          const pct = Math.round((evt.loaded / evt.total) * 100);
+          barFill.style.width = pct + '%';
+          dockedBar.style.width = pct + '%';
+          sizeEl.innerText = `${sizeMb} MB · Uploading ${pct}%`;
+          dockedSize.innerText = `${sizeMb} MB · Uploading ${pct}%`;
+        }
+      };
+
+      uploadXhr.onload = () => {
+        if (uploadXhr.status === 200) {
+          try {
+            const data = JSON.parse(uploadXhr.responseText);
+            currentAttachedFile = {
+              name: data.name,
+              path: data.file_path,
+              size_mb: data.size_mb
+            };
+            barFill.style.width = '100%';
+            dockedBar.style.width = '100%';
+            barFill.style.background = 'var(--success)';
+            dockedBar.style.background = 'var(--success)';
+
+            sizeEl.innerText = `${data.size_mb} MB · Ready to clip`;
+            dockedSize.innerText = `${data.size_mb} MB · Ready to clip`;
+
+            document.getElementById('btnSend').disabled = false;
+            document.getElementById('btnSendDocked').disabled = false;
+            document.getElementById('mainInput').focus();
+          } catch (err) {
+            sizeEl.innerText = 'Upload failed';
+            barFill.style.background = 'var(--hot)';
+          }
+        } else {
+          sizeEl.innerText = 'Upload error';
+          barFill.style.background = 'var(--hot)';
+        }
+        uploadXhr = null;
+      };
+
+      uploadXhr.onerror = () => {
+        sizeEl.innerText = 'Network error';
+        barFill.style.background = 'var(--hot)';
+        uploadXhr = null;
+      };
+
+      uploadXhr.send(file);
+    }
+
+    function removeAttachment() {
+      if (uploadXhr) {
+        uploadXhr.abort();
+        uploadXhr = null;
+      }
+      currentAttachedFile = null;
+      document.getElementById('attachmentPill').style.display = 'none';
+      document.getElementById('dockedAttachmentPill').style.display = 'none';
+
+      const val = document.getElementById('mainInput').value.trim();
+      document.getElementById('btnSend').disabled = val.length === 0;
+
+      const dockedVal = document.getElementById('dockedInput').value.trim();
+      document.getElementById('btnSendDocked').disabled = dockedVal.length === 0;
+    }
+
+    // Drag and Drop anywhere on page
+    window.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      document.getElementById('dropOverlay').classList.add('active');
     });
 
-    function formatTime(s) {
-      if (isNaN(s)) return '00:00';
-      const m = Math.floor(s / 60);
-      const sec = Math.floor(s % 60);
-      return `${m < 10 ? '0' : ''}${m}:${sec < 10 ? '0' : ''}${sec}`;
-    }
+    window.addEventListener('dragleave', (e) => {
+      if (e.relatedTarget === null) {
+        document.getElementById('dropOverlay').classList.remove('active');
+      }
+    });
 
-    function toggleVideoPlay() {
-      if (video.paused) {
-        video.play();
-        btnPlay.innerText = '⏸ PAUSE';
-      } else {
-        video.pause();
-        btnPlay.innerText = '▶ PLAY';
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      document.getElementById('dropOverlay').classList.remove('active');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        attachAndUploadFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    // History Storage
+    function getStoredSessions() {
+      try {
+        let sessions = JSON.parse(localStorage.getItem('hyperclip_chat_sessions') || '[]');
+        sessions = sessions.filter(s => {
+          if (!s.clips || !Array.isArray(s.clips)) return false;
+          return !s.clips.some(c => (c.file && c.file.includes('sample_clip')) || (c.rel_url && c.rel_url.includes('sample_clip')) || (c.poster && c.poster.includes('/assets/')));
+        });
+        localStorage.setItem('hyperclip_chat_sessions', JSON.stringify(sessions));
+        return sessions;
+      } catch (e) {
+        return [];
       }
     }
 
-    function toggleVideoMute() {
-      video.muted = !video.muted;
-      btnMute.innerText = video.muted ? '🔇 UNMUTE' : '🔊 MUTED';
+    function saveSessions(sessions) {
+      localStorage.setItem('hyperclip_chat_sessions', JSON.stringify(sessions));
+      renderSidebarHistory();
     }
 
-    // Crop Framing Pan
-    function onCropChange(val) {
-      document.getElementById('videoContainer').style.setProperty('--crop-x', val + '%');
-      document.getElementById('cropValText').innerText = val < 45 ? `${val}% (Left)` : (val > 55 ? `${val}% (Right)` : `${val}% (Centered)`);
+    // Render Sidebar History (Clean Subtle State)
+    function renderSidebarHistory(activeSessionId = null) {
+      const listEl = document.getElementById('historyList');
+      const titleEl = document.getElementById('historyGroupTitle');
+      const sessions = getStoredSessions();
+
+      if (sessions.length === 0) {
+        titleEl.style.display = 'none';
+        listEl.innerHTML = `
+          <div class="history-empty-subtle">
+            No clips yet. Generated shorts will appear here.
+          </div>
+        `;
+        return;
+      }
+
+      titleEl.style.display = 'block';
+      listEl.innerHTML = '';
+      sessions.forEach(sess => {
+        const item = document.createElement('div');
+        item.className = 'history-item' + (sess.id === activeSessionId ? ' active' : '');
+        item.onclick = () => loadSession(sess.id);
+        item.innerHTML = `
+          <span class="history-text" title="${escapeHtml(sess.title)}">${escapeHtml(sess.title)}</span>
+          <span class="history-del" title="Delete" onclick="deleteSession(event, '${sess.id}')">&times;</span>
+        `;
+        listEl.appendChild(item);
+      });
     }
 
-    // Hook Formula Matrix
-    function onHookInputChange(val) {
-      document.getElementById('hookDisplay').innerText = `"${val}"`;
+    // New Clip Action
+    function startNewClip() {
+      clearInterval(pollInterval);
+      removeAttachment();
+      document.getElementById('welcomeScreen').style.display = 'flex';
+      document.getElementById('chatThread').style.display = 'none';
+      document.getElementById('chatThread').innerHTML = '';
+      document.getElementById('dockedInputWrap').style.display = 'none';
+      document.getElementById('mainInput').value = '';
+      document.getElementById('btnSend').disabled = true;
+      renderSidebarHistory(null);
     }
 
-    function applyPresetHook(text, multiplier) {
-      document.getElementById('liveHookInput').value = text;
-      onHookInputChange(text);
+    // Input handlers
+    function handleInputChange(e) {
+      const val = e.target.value.trim();
+      document.getElementById('btnSend').disabled = (val.length === 0 && !currentAttachedFile);
     }
 
-    // Safe Zone Clearance
-    function onSafeZoneChange(px) {
-      document.getElementById('safeZoneDisplay').innerText = px + 'px';
-      document.getElementById('safeZoneLabel').innerText = px + 'PX SAFE ZONE';
-      document.getElementById('safeZoneBottom').style.paddingBottom = (px / 20) + 'px';
-    }
-
-    // Theme Switcher (Adaptive text for mobile)
-    function toggleTheme() {
-      isDark = !isDark;
-      const root = document.getElementById('themeRoot');
-      const dot = document.getElementById('themeDot');
-      const label = document.getElementById('themeLabel');
-      const short = document.getElementById('themeShort');
-      if (isDark) {
-        root.setAttribute('data-theme', 'dark');
-        dot.innerText = '○';
-        label.innerText = 'Light Mode';
-        short.innerText = 'Light';
-      } else {
-        root.setAttribute('data-theme', 'light');
-        dot.innerText = '●';
-        label.innerText = 'Dark Mode';
-        short.innerText = 'Dark';
+    function handleInputKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        submitVideo();
       }
     }
 
-    // Interactive Auto-Clip Simulation with Clean Toast (100% Client-Side)
-    function runLocalPipeline() {
-      const toast = document.getElementById('pipelineToast');
-      const toastMsg = document.getElementById('toastMsg');
-      const btn = document.getElementById('btnRunPipeline');
+    function handleDockedChange(e) {
+      const val = e.target.value.trim();
+      document.getElementById('btnSendDocked').disabled = (val.length === 0 && !currentAttachedFile);
+    }
 
-      toast.classList.remove('hidden');
+    function handleDockedKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        submitDockedVideo();
+      }
+    }
+
+    // Layout cycling
+    function setLayout(mode) {
+      currentLayout = mode;
+      const labelMap = {
+        'auto': 'Auto Smart',
+        'gaming_facecam': 'Stream Split (50/50)',
+        'split': 'Stream Split (50/50)',
+        'podcast_split': 'Podcast Split (50/50)',
+        'fit_blur': 'Fit & Blur',
+        'centered': 'Solo Pan-Scan',
+        'solo': 'Solo Pan-Scan'
+      };
+      const labelElem = document.getElementById('layoutLabel');
+      if (labelElem) {
+        labelElem.innerText = labelMap[mode] || 'Auto Smart';
+      }
+
+      // Update active visual state on suggestion chips
+      const chipMap = {
+        'auto': 'chip-auto',
+        'gaming_facecam': 'chip-split',
+        'split': 'chip-split',
+        'solo': 'chip-centered',
+        'centered': 'chip-centered',
+        'podcast_split': 'chip-podcast',
+        'fit_blur': 'chip-fitblur'
+      };
+      document.querySelectorAll('#layoutChipsRow .chip-btn').forEach(el => el.classList.remove('active'));
+      const activeId = chipMap[mode];
+      if (activeId) {
+        const activeEl = document.getElementById(activeId);
+        if (activeEl) activeEl.classList.add('active');
+      }
+
+      const input = document.getElementById('mainInput');
+      if (input) input.focus();
+    }
+
+    function cycleLayout() {
+      const layouts = ['Auto Smart', 'Gaming 60/40', 'Podcast 50/50', 'Fit & Blur', 'Solo Pan-Scan'];
+      const modes = ['auto', 'gaming_facecam', 'podcast_split', 'fit_blur', 'solo'];
+      const current = document.getElementById('layoutLabel').innerText;
+      const nextIdx = (layouts.indexOf(current) + 1) % layouts.length;
+      document.getElementById('layoutLabel').innerText = layouts[nextIdx];
+      setLayout(modes[nextIdx]);
+    }
+
+    function cycleCaptions() {
+      const caps = ['Kinetic', 'Clean Minimal', 'None'];
+      const current = document.getElementById('captionLabel').innerText;
+      const nextIdx = (caps.indexOf(current) + 1) % caps.length;
+      document.getElementById('captionLabel').innerText = caps[nextIdx];
+      currentCaptions = nextIdx === 0 ? 'kinetic' : (nextIdx === 1 ? 'clean' : 'none');
+    }
+
+    function toggleFillers() {
+      cutFillers = !cutFillers;
+      document.getElementById('fillersLabel').innerText = cutFillers ? 'Cut Fillers: On' : 'Cut Fillers: Off';
+    }
+
+    // Submit Video and Launch Dynamic Conversation Thread (100% Real Backend)
+    async function submitVideo(customInput = null) {
+      const inputEl = document.getElementById('mainInput');
+      const dockedEl = document.getElementById('dockedInput');
+      const textVal = customInput
+        ? customInput.trim()
+        : ((dockedEl && dockedEl.value.trim()) || (inputEl ? inputEl.value.trim() : ''));
+
+      let videoSource = '';
+      let displayTitle = '';
+      let userNote = '';
+
+      if (currentAttachedFile) {
+        videoSource = currentAttachedFile.path;
+        displayTitle = currentAttachedFile.name;
+        userNote = textVal;
+      } else if (textVal) {
+        videoSource = textVal;
+        displayTitle = textVal.startsWith('http')
+          ? (textVal.split('v=')[1] ? 'YouTube: ' + textVal.split('v=')[1].slice(0, 11) : 'Online Stream')
+          : textVal.replace(/\\/g, '/').split('/').pop();
+      } else {
+        return;
+      }
+
+      if (inputEl) inputEl.value = '';
+      if (dockedEl) dockedEl.value = '';
+
+      const sessionId = 'sess_' + Date.now();
+
+      // Switch to Chat Thread View
+      document.getElementById('welcomeScreen').style.display = 'none';
+      const thread = document.getElementById('chatThread');
+      thread.style.display = 'flex';
+      thread.innerHTML = '';
+      document.getElementById('dockedInputWrap').style.display = 'flex';
+
+      // 1. Append User Message
+      const userMsg = document.createElement('div');
+      userMsg.className = 'chat-message';
+      userMsg.innerHTML = `
+        <div class="chat-avatar user-avatar">U</div>
+        <div class="message-content">
+          <div class="user-bubble">
+            <span class="user-video-tag">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>${escapeHtml(displayTitle)}</span>
+            </span>
+            ${userNote ? `<span style="font-size: 0.94rem; margin-top: 2px;">${escapeHtml(userNote)}</span>` : ''}
+            <span style="font-size: 0.8rem; color: var(--fg-muted); margin-top: 4px;">Layout: ${document.getElementById('layoutLabel').innerText} &middot; Captions: ${document.getElementById('captionLabel').innerText}</span>
+          </div>
+        </div>
+      `;
+      thread.appendChild(userMsg);
+
+      // 2. Append HyperClip Agent Response (Real Live Processing Tracker)
+      const agentMsg = document.createElement('div');
+      agentMsg.className = 'chat-message';
+      agentMsg.innerHTML = `
+        <div class="chat-avatar agent-avatar">
+          <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div class="message-content" id="agentMsgContent">
+          
+          <div class="pipeline-card" id="pipelineCard">
+            <div class="pipeline-header">
+              <div class="pipeline-title">
+                <span class="pipeline-spinner" id="pipelineSpinner"></span>
+                <span id="pipelineStatusText">Initializing HyperClip pipeline...</span>
+              </div>
+              <div class="pipeline-controls">
+                <span style="font-family: var(--font-mono); font-size: 0.88rem; font-weight: 700; color: var(--brand);" id="progressText">0%</span>
+                <button id="btnCancelTask" class="btn-task-action" onclick="cancelCurrentTask()" title="Cancel generation">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  <span>Cancel</span>
+                </button>
+                <button id="btnResumeTask" class="btn-task-action btn-resume" style="display: none;" onclick="resumeCurrentTask()" title="Resume generation from checkpoint">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  <span>Resume</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" id="progressFill" style="width: 0%;"></div>
+            </div>
+
+            <div class="pipeline-steps">
+              <div class="pipeline-step active" id="step1">
+                <span>01</span>
+                <span>Ingest video stream & extract 16kHz audio</span>
+              </div>
+              <div class="pipeline-step" id="step2">
+                <span>02</span>
+                <span>Faster-Whisper GPU speech recognition</span>
+              </div>
+              <div class="pipeline-step" id="step3">
+                <span>03</span>
+                <span>AI Virality Brain hook evaluation & scoring</span>
+              </div>
+              <div class="pipeline-step" id="step4">
+                <span>04</span>
+                <span>Hardware NVENC rendering 1080x1920 vertical shorts</span>
+              </div>
+            </div>
+
+            <div class="logs-toggle" onclick="toggleLogs()">
+              <span>> Terminal GPU & FFmpeg logs</span>
+            </div>
+            <div class="logs-drawer" id="logsDrawer">
+              [HyperClip Core] Starting job for: ${escapeHtml(displayTitle)}
+            </div>
+          </div>
+
+          <div id="resultsContainer" style="display: none; flex-direction: column; gap: 14px;">
+            <div style="font-weight: 700; font-size: 1.15rem; color: var(--fg); display: flex; align-items: center; gap: 8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span id="resultsCountHeader">Viral 9:16 Shorts Generated</span>
+            </div>
+
+            <div class="results-grid" id="clipsGrid">
+              <!-- Dynamically Populated with Real Output Cards -->
+            </div>
+          </div>
+
+        </div>
+      `;
+      thread.appendChild(agentMsg);
+
+      document.getElementById('chatScrollArea').scrollTop = document.getElementById('chatScrollArea').scrollHeight;
+
+      removeAttachment();
+
+      try {
+        const resp = await fetch('/api/tasks', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source: videoSource, layout: currentLayout, max_clips: 3 })
+        });
+        if (!resp.ok) {
+          const errData = await resp.json().catch(() => ({}));
+          throw new Error(errData.detail || errData.error || 'Failed to submit task to queue');
+        }
+        const taskRecord = await resp.json();
+        currentTaskId = taskRecord.task_id;
+        connectTaskSSE(currentTaskId, displayTitle, videoSource);
+      } catch (e) {
+        document.getElementById('pipelineSpinner').style.display = 'none';
+        document.getElementById('pipelineStatusText').innerText = "Error: " + e.message;
+        document.getElementById('pipelineStatusText').style.color = "var(--hot)";
+        return;
+      }
+    }
+
+    let currentTaskId = null;
+    let currentEventSource = null;
+
+    function toggleLogs() {
+      const d = document.getElementById('logsDrawer');
+      d.classList.toggle('open');
+    }
+
+    // Connect to Redis Pub/Sub -> SSE Real-Time Progress Hub
+    function connectTaskSSE(taskId, title, videoUrl) {
+      if (currentEventSource) {
+        currentEventSource.close();
+      }
+
+      currentTaskId = taskId;
+      const cancelBtn = document.getElementById('btnCancelTask');
+      const resumeBtn = document.getElementById('btnResumeTask');
+      if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+      if (resumeBtn) resumeBtn.style.display = 'none';
+
+      const fill = document.getElementById('progressFill');
+      const txt = document.getElementById('progressText');
+      const statusTxt = document.getElementById('pipelineStatusText');
+      const spinner = document.getElementById('pipelineSpinner');
+      const logs = document.getElementById('logsDrawer');
+
+      currentEventSource = new EventSource('/api/tasks/' + taskId + '/progress');
+
+      currentEventSource.onmessage = async (e) => {
+        try {
+          const data = JSON.parse(e.data);
+          const progress = typeof data.progress === 'number' ? data.progress : 0;
+          if (fill) fill.style.width = Math.min(progress, 100) + '%';
+          if (txt) txt.innerText = Math.min(progress, 100) + '%';
+
+          if (data.message && statusTxt) {
+            statusTxt.innerText = data.message;
+            statusTxt.style.color = "var(--fg)";
+          }
+
+          if (data.log && logs) {
+            logs.innerText += '\n' + data.log;
+            logs.scrollTop = logs.scrollHeight;
+          }
+
+          const stage = data.stage || '';
+          if (stage === 'ingest' && document.getElementById('step1')) {
+            document.getElementById('step1').className = 'pipeline-step active';
+          } else if (stage === 'transcribe') {
+            if (document.getElementById('step1')) document.getElementById('step1').className = 'pipeline-step done';
+            if (document.getElementById('step2')) document.getElementById('step2').className = 'pipeline-step active';
+          } else if (stage === 'analyze') {
+            if (document.getElementById('step1')) document.getElementById('step1').className = 'pipeline-step done';
+            if (document.getElementById('step2')) document.getElementById('step2').className = 'pipeline-step done';
+            if (document.getElementById('step3')) document.getElementById('step3').className = 'pipeline-step active';
+          } else if (stage === 'render') {
+            if (document.getElementById('step1')) document.getElementById('step1').className = 'pipeline-step done';
+            if (document.getElementById('step2')) document.getElementById('step2').className = 'pipeline-step done';
+            if (document.getElementById('step3')) document.getElementById('step3').className = 'pipeline-step done';
+            if (document.getElementById('step4')) document.getElementById('step4').className = 'pipeline-step active';
+          }
+
+          if (data.status === 'completed') {
+            if (currentEventSource) currentEventSource.close();
+            if (cancelBtn) cancelBtn.style.display = 'none';
+            if (resumeBtn) resumeBtn.style.display = 'none';
+            if (document.getElementById('step4')) document.getElementById('step4').className = 'pipeline-step done';
+            if (spinner) spinner.style.display = 'none';
+            if (statusTxt) statusTxt.innerText = "Generation complete!";
+
+            let clips = data.rendered_clips || [];
+            if (!clips.length) {
+              const cRes = await fetch('/api/clips');
+              if (cRes.ok) clips = await cRes.json();
+            }
+
+            renderRealResults(taskId, title, videoUrl, clips);
+            renderSidebarHistory(taskId);
+          } else if (data.status === 'cancelled') {
+            if (currentEventSource) currentEventSource.close();
+            if (spinner) spinner.style.display = 'none';
+            if (statusTxt) {
+              statusTxt.innerText = "Task cancelled by user.";
+              statusTxt.style.color = "var(--fg-muted)";
+            }
+            if (cancelBtn) cancelBtn.style.display = 'none';
+            if (resumeBtn) resumeBtn.style.display = 'inline-flex';
+          } else if (data.status === 'error') {
+            if (currentEventSource) currentEventSource.close();
+            if (spinner) spinner.style.display = 'none';
+            if (statusTxt) {
+              statusTxt.innerText = "Error: " + (data.error || data.message || "Pipeline failed");
+              statusTxt.style.color = "var(--hot)";
+            }
+            if (cancelBtn) cancelBtn.style.display = 'none';
+            if (resumeBtn) resumeBtn.style.display = 'inline-flex';
+          }
+        } catch (err) {
+          console.error("SSE parsing error", err);
+        }
+      };
+
+      currentEventSource.onerror = (err) => {
+        console.warn("SSE stream disconnected or ended", err);
+      };
+    }
+
+    async function cancelCurrentTask() {
+      if (!currentTaskId) return;
+      try {
+        const res = await fetch(`/api/tasks/${currentTaskId}/cancel`, { method: 'POST' });
+        if (res.ok) {
+          const statusTxt = document.getElementById('pipelineStatusText');
+          if (statusTxt) statusTxt.innerText = "Cancelling task...";
+        }
+      } catch (e) {
+        console.error("Cancel failed", e);
+      }
+    }
+
+    async function resumeCurrentTask() {
+      if (!currentTaskId) return;
+      try {
+        const spinner = document.getElementById('pipelineSpinner');
+        if (spinner) spinner.style.display = 'inline-block';
+        const statusTxt = document.getElementById('pipelineStatusText');
+        if (statusTxt) {
+          statusTxt.innerText = "Resuming from last checkpoint...";
+          statusTxt.style.color = "var(--fg)";
+        }
+        const res = await fetch(`/api/tasks/${currentTaskId}/resume`, { method: 'POST' });
+        if (res.ok) {
+          connectTaskSSE(currentTaskId, "Resumed Task", "");
+        }
+      } catch (e) {
+        console.error("Resume failed", e);
+      }
+    }
+
+    // Render Real Results
+    function renderRealResults(sessionId, title, videoUrl, clips) {
+      const resContainer = document.getElementById('resultsContainer');
+      const grid = document.getElementById('clipsGrid');
+      const countHeader = document.getElementById('resultsCountHeader');
+      if (!resContainer || !grid) return;
+
+      grid.innerHTML = '';
+
+      if (!clips || clips.length === 0) {
+        countHeader.innerText = "Pipeline Finished — No Clips Found in Output";
+        grid.innerHTML = `
+          <div style="grid-column: 1 / -1; padding: 24px; text-align: center; color: var(--fg-muted); background: var(--card-hover); border-radius: 12px; font-size: 0.95rem;">
+            No vertical MP4 files were found in output folder. Check the terminal logs above.
+          </div>
+        `;
+        resContainer.style.display = 'flex';
+        return;
+      }
+
+      countHeader.innerText = `${clips.length} Viral 9:16 Shorts Generated`;
+
+      clips.forEach(clip => {
+        const card = document.createElement('div');
+        card.className = 'clip-card';
+        const displayScore = clip.virality_score || 85;
+        const displayTitle = clip.title || clip.name;
+        const displayDuration = clip.duration ? clip.duration + 's' : (clip.size_mb ? clip.size_mb + ' MB' : '9:16');
+        const quoteHtml = clip.hook ? `<div class="clip-overlay-quote"><span class="hook-badge mono">"${escapeHtml(clip.hook)}"</span></div>` : '';
+
+        card.innerHTML = `
+          <div class="clip-poster-wrap" onclick="openModal('${escapeHtml(displayTitle)}', '${displayScore}', '${clip.rel_url}')">
+            <video src="${clip.rel_url}#t=0.5" preload="metadata" muted playsinline style="width: 100%; height: 100%; object-fit: cover;"></video>
+            <div class="virality-score ${displayScore >= 90 ? 'green' : ''}">${displayScore}</div>
+            ${quoteHtml}
+          </div>
+          <div class="clip-card-details">
+            <div class="clip-card-title">${escapeHtml(displayTitle)}</div>
+            <div class="clip-card-meta">
+              <span>1080x1920 &middot; ${displayDuration}</span>
+              <span style="color: var(--success); font-weight: 700;">Ready to post</span>
+            </div>
+            <div style="display: flex; gap: 8px; margin-top: 4px;">
+              <button class="btn-download-clip" style="flex: 1; padding: 8px 10px; font-size: 0.82rem;" onclick="openModal('${escapeHtml(displayTitle)}', '${displayScore}', '${clip.rel_url}')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+                <span>Edit</span>
+              </button>
+              <button class="btn-download-clip" style="flex: 1; padding: 8px 10px; font-size: 0.82rem; background: var(--card-bg); border: 1px solid var(--line); color: var(--fg);" onclick="downloadClip('${clip.rel_url}', '${escapeHtml(displayTitle)}')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                <span>Export</span>
+              </button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      resContainer.style.display = 'flex';
+
+      const sessions = getStoredSessions();
+      sessions.unshift({
+        id: sessionId,
+        title: title,
+        videoUrl: videoUrl,
+        clips: clips,
+        timestamp: new Date().toLocaleDateString()
+      });
+      saveSessions(sessions);
+      renderSidebarHistory(sessionId);
+
+      document.getElementById('chatScrollArea').scrollTop = document.getElementById('chatScrollArea').scrollHeight;
+    }
+
+    // Load Past Session
+    function loadSession(sessionId) {
+      try {
+        const sessions = getStoredSessions();
+        const sess = sessions.find(s => s.id === sessionId);
+        if (!sess) return;
+
+        document.getElementById('welcomeScreen').style.display = 'none';
+        const thread = document.getElementById('chatThread');
+        thread.style.display = 'flex';
+        thread.innerHTML = '';
+        document.getElementById('dockedInputWrap').style.display = 'flex';
+
+        const userMsg = document.createElement('div');
+        userMsg.className = 'chat-message';
+        const titleStr = sess.videoUrl || sess.title || 'Video Session';
+        userMsg.innerHTML = `
+          <div class="chat-avatar user-avatar">U</div>
+          <div class="message-content">
+            <div class="user-bubble">
+              <span class="user-video-tag">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span>${escapeHtml(titleStr)}</span>
+              </span>
+              <span style="font-size: 0.82rem; color: var(--fg-muted);">Saved Session &middot; ${escapeHtml(sess.timestamp || '')}</span>
+            </div>
+          </div>
+        `;
+        thread.appendChild(userMsg);
+
+        const clips = (sess && Array.isArray(sess.clips)) ? sess.clips : [];
+        const agentMsg = document.createElement('div');
+        agentMsg.className = 'chat-message';
+        agentMsg.innerHTML = `
+          <div class="chat-avatar agent-avatar">
+            <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <div class="message-content">
+            <div style="font-weight: 700; font-size: 1.15rem; color: var(--fg); display: flex; align-items: center; gap: 8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>${clips.length} Viral 9:16 Shorts Generated</span>
+            </div>
+            <div class="results-grid" id="loadedGrid"></div>
+          </div>
+        `;
+        thread.appendChild(agentMsg);
+
+        const grid = document.getElementById('loadedGrid');
+        if (clips.length === 0) {
+          grid.innerHTML = '<div style="color: var(--fg-muted); padding: 12px 0;">No completed clips in this session yet.</div>';
+        } else {
+          clips.forEach(clip => {
+            const card = document.createElement('div');
+            card.className = 'clip-card';
+            const displayScore = clip.virality_score || 85;
+            const displayTitle = clip.title || clip.name || 'Short Clip';
+            const displayDuration = clip.duration ? clip.duration + 's' : (clip.size_mb ? clip.size_mb + ' MB' : '9:16');
+            const quoteHtml = clip.hook ? `<div class="clip-overlay-quote"><span class="hook-badge mono">"${escapeHtml(clip.hook)}"</span></div>` : '';
+
+            card.innerHTML = `
+              <div class="clip-poster-wrap" onclick="openModal('${escapeHtml(displayTitle)}', '${displayScore}', '${clip.rel_url || ''}')">
+                <video src="${clip.rel_url || ''}#t=0.5" preload="metadata" muted playsinline style="width: 100%; height: 100%; object-fit: cover;"></video>
+                <div class="virality-score ${displayScore >= 90 ? 'green' : ''}">${displayScore}</div>
+                ${quoteHtml}
+              </div>
+              <div class="clip-card-details">
+                <div class="clip-card-title">${escapeHtml(displayTitle)}</div>
+                <div class="clip-card-meta">
+                  <span>1080x1920 &middot; ${displayDuration}</span>
+                  <span style="color: var(--success); font-weight: 700;">Ready to post</span>
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 4px;">
+                  <button class="btn-download-clip" style="flex: 1; padding: 8px 10px; font-size: 0.82rem;" onclick="openModal('${escapeHtml(displayTitle)}', '${displayScore}', '${clip.rel_url || ''}')">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+                    <span>Edit</span>
+                  </button>
+                  <button class="btn-download-clip" style="flex: 1; padding: 8px 10px; font-size: 0.82rem; background: var(--card-bg); border: 1px solid var(--line); color: var(--fg);" onclick="downloadClip('${clip.rel_url || ''}', '${escapeHtml(displayTitle)}')">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    <span>Export</span>
+                  </button>
+                </div>
+              </div>
+            `;
+            grid.appendChild(card);
+          });
+        }
+
+        renderSidebarHistory(sessionId);
+      } catch (err) {
+        console.error('Error loading session:', err);
+        startNewClip();
+      }
+    }
+
+    function deleteSession(e, sessionId) {
+      e.stopPropagation();
+      let sessions = getStoredSessions();
+      sessions = sessions.filter(s => s.id !== sessionId);
+      saveSessions(sessions);
+      startNewClip();
+    }
+
+    function submitDockedVideo() {
+      submitVideo();
+    }
+
+    // =========================================================================
+    // STUDIO CLIP EDITOR & WAVEFORM TIMELINE ENGINE
+    // =========================================================================
+    let currentEditorState = {
+      taskId: '',
+      clipIndex: 1,
+      clipPath: '',
+      title: '',
+      hookTitle: '',
+      hookVariants: {},
+      start: 0,
+      end: 30,
+      duration: 30,
+      waveform: [],
+      subtitles: []
+    };
+
+    let waveformResizeObserver = null;
+
+    async function openModal(title, score, src) {
+      document.getElementById('modalClipTitle').innerText = title;
+      document.getElementById('modalScoreBadge').innerText = "Retention: " + (score ? score + "%" : "94%");
+
+      const vid = document.getElementById('modalVideoPlayer');
+      vid.muted = false;
+      vid.src = src;
+      vid.load();
+      vid.play().catch(() => { });
+
+      // Reset editor fields to loading state
+      document.getElementById('editorHookInput').value = title;
+      document.getElementById('editorHookVariants').innerHTML = '<div style="font-size:0.8rem; color:var(--fg-subtle);">Loading hook variants...</div>';
+      document.getElementById('editorSubtitlesTokens').innerHTML = '<div style="font-size:0.8rem; color:var(--fg-subtle);">Loading word-level subtitles...</div>';
+      document.getElementById('rerenderStatusText').innerText = 'Ready to re-render with NVENC acceleration.';
+      document.getElementById('btnRerender').disabled = false;
+      document.getElementById('btnRerender').innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+        <span>Re-Render & Burn</span>
+      `;
+
+      document.getElementById('videoModal').classList.add('open');
+
+      // Video time update event listener
+      vid.ontimeupdate = () => {
+        updateTimeDisplay();
+        drawWaveform();
+        highlightActiveSubtitle(vid.currentTime);
+      };
+
+      // Fetch editor data from FastAPI backend
+      try {
+        const res = await fetch(`/api/clips/editor_data?clip_path=${encodeURIComponent(src)}`);
+        if (res.ok) {
+          const data = await res.json();
+          currentEditorState = {
+            taskId: data.task_id || '',
+            clipIndex: data.clip_index || 1,
+            clipPath: src,
+            title: data.title || title,
+            hookTitle: data.hook_title || title,
+            hookVariants: data.hook_variants || {},
+            start: 0,
+            end: data.duration || 30.0,
+            duration: data.duration || 30.0,
+            waveform: data.waveform || [],
+            subtitles: data.subtitles || []
+          };
+          initEditorUI();
+        }
+      } catch (err) {
+        console.warn('Editor data load failed, using fallback:', err);
+      }
+    }
+
+    function initEditorUI() {
+      // 1. Hook Title & Variant Chips
+      const hookInput = document.getElementById('editorHookInput');
+      hookInput.value = currentEditorState.hookTitle;
+
+      const variantsWrap = document.getElementById('editorHookVariants');
+      variantsWrap.innerHTML = '';
+      const v = currentEditorState.hookVariants;
+      const chips = [
+        { label: 'Curiosity Gap', text: v.curiosity_gap },
+        { label: 'Number Promise', text: v.number_promise },
+        { label: 'Shock Fact', text: v.shock_fact }
+      ].filter(c => c.text);
+
+      chips.forEach(chip => {
+        const btn = document.createElement('button');
+        btn.className = 'variant-chip';
+        btn.innerText = chip.label + ': "' + (chip.text.length > 28 ? chip.text.slice(0, 26) + '...' : chip.text) + '"';
+        btn.onclick = () => {
+          hookInput.value = chip.text;
+          currentEditorState.hookTitle = chip.text;
+        };
+        variantsWrap.appendChild(btn);
+      });
+
+      // 2. Waveform & Sliders
+      const dur = currentEditorState.duration;
+      const sIn = document.getElementById('trimInSlider');
+      const sOut = document.getElementById('trimOutSlider');
+      sIn.max = dur;
+      sIn.value = 0;
+      sOut.max = dur;
+      sOut.value = dur;
+
+      onTrimChange();
+
+      // 3. Subtitles
+      renderSubtitleTokens();
+    }
+
+    function onTrimChange() {
+      const sIn = document.getElementById('trimInSlider');
+      const sOut = document.getElementById('trimOutSlider');
+      let valIn = parseFloat(sIn.value);
+      let valOut = parseFloat(sOut.value);
+
+      if (valIn >= valOut - 0.5) {
+        valIn = Math.max(0, valOut - 0.5);
+        sIn.value = valIn;
+      }
+
+      currentEditorState.start = valIn;
+      currentEditorState.end = valOut;
+
+      const trimDur = Math.max(0.5, valOut - valIn);
+      document.getElementById('trimInDisplay').innerText = valIn.toFixed(1) + 's';
+      document.getElementById('trimOutDisplay').innerText = valOut.toFixed(1) + 's';
+      document.getElementById('trimDurationLabel').innerText = 'Trim: ' + trimDur.toFixed(1) + 's';
+
+      drawWaveform();
+    }
+
+    function drawWaveform() {
+      const canvas = document.getElementById('waveformCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0) {
+        canvas.width = rect.width * window.devicePixelRatio;
+        canvas.height = 70 * window.devicePixelRatio;
+        ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+      }
+
+      const w = rect.width || 600;
+      const h = 70;
+      ctx.clearRect(0, 0, w, h);
+
+      const peaks = currentEditorState.waveform;
+      if (!peaks || peaks.length === 0) return;
+
+      const totalDur = currentEditorState.duration || 30.0;
+      const trimInPct = currentEditorState.start / totalDur;
+      const trimOutPct = currentEditorState.end / totalDur;
+
+      const vid = document.getElementById('modalVideoPlayer');
+      const playPct = vid && vid.duration ? vid.currentTime / vid.duration : 0;
+
+      const numBars = peaks.length;
+      const barSpacing = w / numBars;
+      const barWidth = Math.max(2, barSpacing * 0.65);
+
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const activeColor = isDark ? '#654eff' : '#2f19eb';
+      const inactiveColor = isDark ? '#2d2d34' : '#e2e2e8';
+
+      // Draw peaks
+      for (let i = 0; i < numBars; i++) {
+        const barPct = i / numBars;
+        const inActiveZone = barPct >= trimInPct && barPct <= trimOutPct;
+        const amp = peaks[i];
+        const barHeight = Math.max(4, amp * (h - 10));
+        const x = i * barSpacing + (barSpacing - barWidth) / 2;
+        const y = (h - barHeight) / 2;
+
+        ctx.fillStyle = inActiveZone ? activeColor : inactiveColor;
+        ctx.beginPath();
+        ctx.roundRect(x, y, barWidth, barHeight, 2);
+        ctx.fill();
+      }
+
+      // Draw playhead cursor
+      const playX = playPct * w;
+      ctx.fillStyle = '#f94e1e';
+      ctx.fillRect(playX - 1.5, 0, 3, h);
+
+      // Playhead handle dot
+      ctx.beginPath();
+      ctx.arc(playX, 6, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function seekWaveform(e) {
+      const wrap = document.getElementById('waveformWrap');
+      const rect = wrap.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const pct = Math.max(0, Math.min(1, clickX / rect.width));
+      const vid = document.getElementById('modalVideoPlayer');
+      if (vid && vid.duration) {
+        vid.currentTime = pct * vid.duration;
+      }
+    }
+
+    function renderSubtitleTokens() {
+      const container = document.getElementById('editorSubtitlesTokens');
+      container.innerHTML = '';
+      const subs = currentEditorState.subtitles;
+      document.getElementById('subtitlesCountLabel').innerText = subs.length + ' words';
+
+      subs.forEach((sub, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'sub-word-chip';
+        chip.id = `subChip_${idx}`;
+
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'sub-word-time';
+        timeSpan.innerText = sub.start.toFixed(1) + 's';
+        timeSpan.title = 'Click to seek';
+        timeSpan.onclick = () => {
+          const vid = document.getElementById('modalVideoPlayer');
+          if (vid) vid.currentTime = sub.start;
+        };
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'sub-word-input';
+        input.value = sub.text;
+        input.oninput = (e) => {
+          currentEditorState.subtitles[idx].text = e.target.value;
+        };
+
+        chip.appendChild(timeSpan);
+        chip.appendChild(input);
+        container.appendChild(chip);
+      });
+    }
+
+    function highlightActiveSubtitle(currentTime) {
+      const subs = currentEditorState.subtitles;
+      subs.forEach((sub, idx) => {
+        const chip = document.getElementById(`subChip_${idx}`);
+        if (!chip) return;
+        if (currentTime >= sub.start && currentTime <= sub.end) {
+          chip.classList.add('active');
+        } else {
+          chip.classList.remove('active');
+        }
+      });
+    }
+
+    function updateTimeDisplay() {
+      const vid = document.getElementById('modalVideoPlayer');
+      const cur = vid.currentTime || 0;
+      const total = vid.duration || currentEditorState.duration || 0;
+      const fmt = (s) => {
+        const m = Math.floor(s / 60);
+        const sec = (s % 60).toFixed(1);
+        return String(m).padStart(2, '0') + ':' + (sec < 10 ? '0' : '') + sec;
+      };
+      document.getElementById('videoTimeDisplay').innerText = fmt(cur) + ' / ' + fmt(total);
+    }
+
+    function setEditorLayout(mode) {
+      currentEditorState.layout = mode;
+      const labelMap = {
+        'auto': 'Auto Smart',
+        'gaming_facecam': 'Gaming 60/40',
+        'podcast_split': 'Podcast 50/50',
+        'fit_blur': 'Fit & Blur',
+        'solo': 'Solo Pan-Scan'
+      };
+      const labelEl = document.getElementById('editorActiveLayoutLabel');
+      if (labelEl) labelEl.innerText = labelMap[mode] || mode;
+    }
+
+    async function rerenderCurrentClip() {
+      const btn = document.getElementById('btnRerender');
+      const statusText = document.getElementById('rerenderStatusText');
+      const hookVal = document.getElementById('editorHookInput').value.trim();
+
       btn.disabled = true;
-      btn.innerText = "Processing...";
-      toastMsg.innerText = "⏳ Ingesting footage & scoring soundbites...";
+      btn.innerHTML = `
+        <svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-linecap="round"/></svg>
+        <span>Burning Short...</span>
+      `;
+      statusText.innerText = 'Encoding with FFmpeg & NVENC GPU acceleration...';
 
-      setTimeout(() => {
-        toastMsg.innerText = "🧠 Synthesizing 3 A/B hooks & dynamic 9:16 crop...";
-      }, 1000);
+      const payload = {
+        task_id: currentEditorState.taskId,
+        clip_index: currentEditorState.clipIndex,
+        clip_path: currentEditorState.clipPath,
+        start: currentEditorState.start,
+        end: currentEditorState.end,
+        hook_title: hookVal,
+        subtitles: currentEditorState.subtitles,
+        layout: currentEditorState.layout || 'auto'
+      };
 
-      setTimeout(() => {
-        toastMsg.innerText = "✓ 3 Vertical clips generated with safe-zone captions!";
+      try {
+        const res = await fetch('/api/clips/rerender', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          statusText.innerText = 'Clip re-rendered successfully!';
+          btn.innerHTML = `
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Done!</span>
+          `;
+          setTimeout(() => {
+            btn.disabled = false;
+            btn.innerHTML = `
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+              <span>Re-Render & Burn</span>
+            `;
+          }, 2500);
+
+          // Update video source to new cut
+          const vid = document.getElementById('modalVideoPlayer');
+          vid.src = data.rel_url + '?t=' + Date.now();
+          vid.load();
+          vid.play().catch(() => { });
+
+          // Refresh clips in sidebar & active session
+          fetchRenderedClips();
+        } else {
+          const err = await res.json().catch(() => ({}));
+          statusText.innerText = 'Re-rendering error: ' + (err.detail || 'Server error');
+          btn.disabled = false;
+          btn.innerHTML = '<span>Retry Burn</span>';
+        }
+      } catch (err) {
+        statusText.innerText = 'Network error during re-render: ' + err.message;
         btn.disabled = false;
-        btn.innerHTML = '<span>Export 9:16 Clips (3 Hooks)</span><span class="text-base sm:text-lg leading-none">→</span>';
-        setTimeout(() => {
-          toast.classList.add('hidden');
-        }, 3500);
-      }, 2200);
+        btn.innerHTML = '<span>Retry Burn</span>';
+      }
     }
 
-    // ================= PREMIUM CUSTOM CURSOR INTERACTION =================
-    (function initCustomCursor() {
-      const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!hasFinePointer || prefersReducedMotion) return;
+    function closeModal() {
+      const vid = document.getElementById('modalVideoPlayer');
+      vid.pause();
+      vid.muted = true;
+      vid.removeAttribute('src');
+      vid.load();
+      document.getElementById('videoModal').classList.remove('open');
+    }
 
-      const dot = document.getElementById('cursorDot');
-      const ring = document.getElementById('cursorRing');
-      if (!dot || !ring) return;
+    // Settings Modal
+    function openSettingsModal() {
+      document.getElementById('settingsModal').classList.add('open');
+    }
 
-      let mouseX = -100, mouseY = -100;
-      let ringX = -100, ringY = -100;
-      let isVisible = false;
-      let isInputHover = false;
-      let rafId = null;
+    function closeSettingsModal(e) {
+      if (e) e.stopPropagation();
+      document.getElementById('settingsModal').classList.remove('open');
+    }
 
-      function render() {
-        ringX += (mouseX - ringX) * 0.18;
-        ringY += (mouseY - ringY) * 0.18;
-
-        dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
-        ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
-
-        rafId = requestAnimationFrame(render);
+    async function clearAllHistory() {
+      if (confirm('Clear all past generation sessions and server output clips?')) {
+        try {
+          await fetch('/api/clear_history', { method: 'POST' });
+        } catch (e) { }
+        localStorage.removeItem('hyperclip_chat_sessions');
+        startNewClip();
+        closeSettingsModal();
       }
+    }
 
-      function showCursor() {
-        if (!isVisible && !isInputHover) {
-          isVisible = true;
-          dot.style.opacity = '1';
-          ring.style.opacity = '1';
-        }
+    function downloadClip(url, title) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = (title ? title.toLowerCase().replace(/[^a-z0-9]/g, '_') : 'hyperclip_short') + '.mp4';
+      a.click();
+    }
+
+    function downloadModalClip() {
+      const vid = document.getElementById('modalVideoPlayer');
+      downloadClip(vid.src, document.getElementById('modalClipTitle').innerText);
+    }
+
+    // Theme Toggle & Persistence
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('hyperclip_theme', next);
+      updateThemeIcon(next);
+    }
+
+    function updateThemeIcon(theme) {
+      const icon = document.getElementById('themeIcon');
+      if (!icon) return;
+      if (theme === 'dark') {
+        icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+      } else {
+        icon.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';
       }
+    }
 
-      function hideCursor() {
-        isVisible = false;
-        dot.style.opacity = '0';
-        ring.style.opacity = '0';
+    // Initialize Theme
+    const savedTheme = localStorage.getItem('hyperclip_theme');
+    if (savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      updateThemeIcon('dark');
+    }
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'n' && (e.metaKey || e.ctrlKey || (document.activeElement !== document.getElementById('mainInput') && document.activeElement !== document.getElementById('dockedInput')))) {
+        e.preventDefault();
+        startNewClip();
       }
+      if (e.key === 'Escape') {
+        closeModal();
+        closeSettingsModal();
+        closeModelDropdown();
+      }
+    });
 
-      window.addEventListener('pointermove', (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-        showCursor();
-      }, { passive: true });
-
-      document.addEventListener('mouseleave', hideCursor);
-      document.addEventListener('mouseenter', showCursor);
-
-      window.addEventListener('pointerdown', () => {
-        ring.classList.add('clicking');
-        dot.classList.add('clicking');
-      });
-
-      window.addEventListener('pointerup', () => {
-        ring.classList.remove('clicking');
-        dot.classList.remove('clicking');
-      });
-
-      document.addEventListener('pointerover', (e) => {
-        const target = e.target;
-        if (!target || !(target instanceof Element)) return;
-
-        if (target.closest('input, textarea, select, [contenteditable="true"]')) {
-          isInputHover = true;
-          ring.classList.add('hidden-cursor');
-          dot.classList.add('hidden-cursor');
-          return;
-        } else {
-          isInputHover = false;
-          ring.classList.remove('hidden-cursor');
-          dot.classList.remove('hidden-cursor');
-        }
-
-        if (target.closest('button, .bar-cta, [role="button"], input[type="file"]')) {
-          ring.classList.add('hover-button');
-          ring.classList.remove('hover-link', 'hover-card');
-          dot.classList.remove('hover-card');
-          return;
-        }
-
-        if (target.closest('a')) {
-          ring.classList.add('hover-link');
-          ring.classList.remove('hover-button', 'hover-card');
-          dot.classList.remove('hover-card');
-          return;
-        }
-
-        if (target.closest('.cursor-pointer, .hover\\:shadow-md, .hover\\:border-black\\/50')) {
-          ring.classList.add('hover-card');
-          dot.classList.add('hover-card');
-          ring.classList.remove('hover-button', 'hover-link');
-          return;
-        }
-
-        ring.classList.remove('hover-button', 'hover-link', 'hover-card');
-        dot.classList.remove('hover-card');
-      }, { passive: true });
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-          if (rafId) cancelAnimationFrame(rafId);
-          hideCursor();
-        } else {
-          rafId = requestAnimationFrame(render);
-        }
-      });
-
-      rafId = requestAnimationFrame(render);
-    })();
+    // Initialize New User Clean State
+    renderSidebarHistory();
   </script>
-
-  <!-- ================= CUSTOM CURSOR ELEMENTS ================= -->
-  <div id="cursorDot" aria-hidden="true"></div>
-  <div id="cursorRing" aria-hidden="true"></div>
 </body>
+
 </html>

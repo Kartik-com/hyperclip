@@ -61,15 +61,15 @@ Commercial tools like **OpusClip**, **CapCut Pro**, and **Klap** charge **$29–
 
 ## ✨ Key Features
 
-- **🧠 Autonomous Soundbite Detection**: Transcribes video audio with word-level precision via `faster-whisper`. Automatically scores natural pauses, pacing, laughter, and high-energy statements.
+- **🧠 Multi-Signal Hype Radar + AI Brain**: Combines **YouTube "Most Replayed" Heatmaps**, **Live Chat Velocity Spikes** (typing-lag compensated with poll-spam filtering), **Audio Excitement Peaks**, and **Gemini AI Thought-Completion Snapping** so clips capture complete narrative payoffs without mid-sentence cutoffs.
 - **🎣 3 Data-Ranked A/B Viral Hooks**: Every exported clip comes with 3 hook variations tested against viral shorts data:
   1. **Number Promise** (*2.46× avg retention*): `"Here are 3 signs you're on the right path..."`
   2. **Shock Fact** (*1.68× avg retention*): `"Nobody talks about what actually happens here..."`
   3. **Curiosity Gap** (*1.48× avg retention*): `"The moment it all clicked was completely unexpected..."`
-- **🛡️ Safe-Zone Subtitle Shield**: Subtitles are rendered as high-contrast animated word-karaoke captions placed strictly inside the TikTok, Instagram Reels, and YouTube Shorts **Safe Zone**—preventing overlapping by app navigation, usernames, captions, and audio discs.
-- **🗣️ Hinglish & Bilingual Ready**: Native phonetic handling for mixed English and Hindi/regional speech.
-- **📱 Smart Dynamic 9:16 Crop**: Intelligent pan tracking that keeps the active subject in frame without manual keyframing.
-- **🎨 Multi-Format Layout Compositor**: Solo speaker crop, stacked two-person podcast split, gaming streamer gameplay+webcam split, and cinematic blur letterbox.
+- **🛡️ Equator & Safe-Zone Subtitles**: Bold **Anton** font word-synced karaoke captions with electric yellow kinetic pop, placed across the 50/50 split equator or inside TikTok/Reels/Shorts safe zones.
+- **🗣️ Native Hinglish + Bilingual Audio Captions**: Gemini Audio Caption Refiner + built-in Devanagari-to-Hinglish Romanizer outputs natural creator-style Roman Hinglish (`"AISI MACHINE LAGAUNGA"`, `"KYA SHOT THA BHAI"`) over noisy gaming audio.
+- **📱 Universal Webcam + Subject-Aware Auto-Zoom**: Detects streamer cams in all 7+ positions (corners, top/bottom-center, mid-edges, green-screen floating, or OBS PIP borders) with dynamic 85–95% subject occupancy zoom and automatic full-screen presenter (`solo`) switching.
+- **🎨 Multi-Format Layout Compositor**: Solo speaker crop, stacked two-person podcast split, 50/50 gaming streamer gameplay+webcam split, and cinematic blur letterbox.
 
 ---
 
@@ -120,7 +120,7 @@ HyperClip includes a built-in web studio for creators who prefer visual controls
 
 1. **Solo Active Crop (`--layout solo`)**: Dynamic 9:16 vertical crop focused on the active speaker with automatic pan smoothing.
 2. **Podcast Dual Stack (`--layout podcast`)**: Stacks host on top and guest on bottom with subtitles centered on the seam divider.
-3. **Gaming Streamer Split (`--layout gaming`)**: Stacks primary gameplay on top (60% height) with facecam below (40% height).
+3. **Gaming Streamer Split (`--layout gaming`)**: Stacks primary gameplay on top (50% height) with adaptive zoomed facecam below (50% height).
 4. **Letterbox Blur (`--layout blur`)**: Preserves the complete 16:9 frame centered with a blurred, zoomed background fill.
 
 ---
@@ -129,11 +129,11 @@ HyperClip includes a built-in web studio for creators who prefer visual controls
 
 HyperClip includes specialized intelligence for **Twitch, YouTube Gaming, and Kick live streams**. When clipping high-action gaming broadcasts (such as *GTA VI*, *Call of Duty*, *Valorant*, or *Apex Legends*), standard 9:16 croppers fail because they either crop out the game action or cut off the streamer's webcam reaction.
 
-Using **`--layout gaming`**, HyperClip automatically:
-1. **Audio Hype & Scream Detection**: Detects volume spikes, intense reaction screams, laughter, and high-frequency soundbites.
-2. **Webcam Isolation**: Automatically isolates the streamer's corner webcam overlay from the 16:9 stream HUD.
-3. **Focal Action Tracking**: Centers the 9:16 focal window directly on high-speed gameplay (car chases, stunts, gunfights).
-4. **60/40 Stack Compositor**: Places the high-action gameplay on top (60% height) and the streamer reaction below (40% height) with animated safe-zone karaoke subtitles along the seam divider.
+Using **`--layout gaming`** (or **`--layout auto`**), HyperClip automatically:
+1. **Multi-Signal Hype Detection**: Combines YouTube Most Replayed heatmaps, Live Chat velocity explosions, and audio volume spikes.
+2. **Universal Webcam Isolation & PIP Border Lock**: Automatically locates the streamer's webcam across any corner, center edge, or green-screen overlay and applies subject-aware auto-zoom.
+3. **Focal Action Tracking**: Frames the 9:16 gameplay window away from the webcam overlay to avoid duplicate faces.
+4. **50/50 Stack Compositor**: Places gameplay cleanly on top (50% height) and adaptive zoomed facecam edge-to-edge below (50% height) with animated Anton Hinglish subtitles along the equator divider.
 
 <p align="center">
   <img src="assets/gaming_pipeline_demo.jpg" alt="GTA VI Live Stream Clipping Showcase" width="100%">
@@ -198,20 +198,27 @@ cp .env.example .env
 Open `.env` and set your preferred AI provider:
 
 ```env
-# OPTION 1: Google Gemini Free Tier (Fast & Free)
-LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
-LLM_API_KEY=AIzaSy...your_gemini_key
-LLM_MODEL=gemini-1.5-flash
+# --------------------------------------------------------------
+# 🧠 AI Brain Provider: gemini | groq | ollama | custom
+# --------------------------------------------------------------
+LLM_PROVIDER=gemini
 
-# OPTION 2: Local Ollama (100% Offline & Free)
-# LLM_BASE_URL=http://localhost:11434/v1
-# LLM_API_KEY=ollama
-# LLM_MODEL=llama3:8b
+# SLOT 1: Google Gemini (Free Tier - 1M Context)
+# Free Key: https://aistudio.google.com/app/apikey
+GEMINI_API_KEY=AIzaSy...your_gemini_key
+GEMINI_MODEL=gemini-3.5-flash-lite
 
-# OPTION 3: Groq Free Cloud Tier (Blazing Fast)
-# LLM_BASE_URL=https://api.groq.com/openai/v1
-# LLM_API_KEY=gsk_...
-# LLM_MODEL=llama-3.1-8b-instant
+# SLOT 2: Groq Cloud (Free Tier - Ultra-Fast 500 tokens/sec)
+# Free Key: https://console.groq.com/keys
+# LLM_PROVIDER=groq
+# GROQ_API_KEY=gsk_...
+# GROQ_MODEL=llama-3.3-70b-versatile
+
+# SLOT 3: Local Ollama (100% Offline, Zero Cloud, Zero Keys)
+# Download: https://ollama.com -> Run: ollama run llama3.2
+# LLM_PROVIDER=ollama
+# OLLAMA_BASE_URL=http://localhost:11434/v1
+# OLLAMA_MODEL=llama3.2
 ```
 
 ---
@@ -320,7 +327,7 @@ We welcome contributions from creators, developers, video editors, and machine l
    ```
 5. **Run test verification**:
    ```bash
-   python -m unittest discover tests/
+   pytest tests/test_caption_and_cam.py tests/test_hype_radar.py tests/test_phase3.py tests/test_tracking_layout.py tests/test_romanize.py tests/test_provider_routing.py
    ```
 
 ### Areas Where We Welcome PRs
